@@ -64,11 +64,11 @@
   const pop0 = C.map((c, i) => (POP[c.code] || 2) / R.filter((r) => r.c === i).length), popR = (r) => pop0[R[r].c], popC = (c) => {
     let p = 0;
     for (let r = 0; r < N; r++) if (S.own[r] === c) p += popR(r);
-    return p;
+    return p * S.nf[c];
   };
-  const SEC = [{ n: "Radyo", u: "radyo", w: 0.075, f: 700, q: 16, b: 0.1 }, { n: "Otomobil", u: "otomobil", w: 0.09, f: 900, q: 14, b: 0.08 }, { n: "Savunma sanayisi", u: "silah", w: 0.06, f: 800, q: 17, b: 0.12 }, { n: "Tekstil", u: "kumaş", w: 0.05, f: 350, q: 20, b: 0.07 }, { n: "Gıda", u: "gıda", w: 0.05, f: 300, q: 22, b: 0.06 }, { n: "İlaç", u: "ilaç", w: 0.045, f: 500, q: 17, b: 0.1 }];
-  const FN = { TUR: ["Yıldız Radyo", "Anadolu Otomobil", "Kartal Havacılık", "Bosfor Tekstil", "Ege Gıda", "Şifa İlaç"] };
-  const FIRMS = [["DEU", 1, "Adlerwerk", 78], ["DEU", 5, "Bergmann İlaç", 76], ["DEU", 0, "Rheinfunk", 68], ["DEU", 2, "Falkenau Silah", 74], ["GBR", 1, "Albion Motor", 66], ["GBR", 0, "Thames Radyo", 74], ["GBR", 3, "Lanark Tekstil", 76], ["GBR", 2, "Harrow Silah", 64], ["FRA", 1, "Etoile Otomobil", 62], ["FRA", 2, "Valmont Havacılık", 62], ["FRA", 3, "Maison Colline", 66], ["FRA", 4, "Provans Gıda", 68], ["RUS", 2, "Uralmet Silah", 72], ["RUS", 1, "Zarya Traktör", 54], ["RUS", 4, "Volga Tahıl", 66], ["ITA", 1, "Vento Motor", 60], ["ITA", 3, "Seta Como", 62], ["NLD", 0, "Oranje Radyo", 64], ["NLD", 4, "Polder Gıda", 58], ["CHE", 5, "Helvet İlaç", 66], ["CHE", 4, "Alpina Çikolata", 62], ["SWE", 2, "Nordstal Silah", 58], ["CZE", 2, "Moravia Silah", 60], ["CZE", 1, "Vltava Motor", 44], ["ESP", 4, "Iberia Gıda", 50], ["POL", 3, "Vistül Tekstil", 42], ["EGY", 3, "Nil Pamuk", 46], ["DNK", 4, "Danya Süt", 56], ["HUN", 0, "Tuna Radyo", 42], ["BEL", 5, "Flaman İlaç", 46], ["GRC", 4, "Egea Zeytin", 38], ["IRN", 3, "Şiraz Halı", 40], ["TUR", 3, "Bosfor Tekstil", 26]];
+  const SEC = [{ n: "Telefon", u: "telefon", w: 0.08, f: 700, q: 16, b: 0.1 }, { n: "Otomobil", u: "otomobil", w: 0.09, f: 900, q: 14, b: 0.08 }, { n: "Savunma sanayisi", u: "silah", w: 0.06, f: 800, q: 17, b: 0.12 }, { n: "Tekstil", u: "kumaş", w: 0.05, f: 350, q: 20, b: 0.07 }, { n: "Gıda", u: "gıda", w: 0.05, f: 300, q: 22, b: 0.06 }, { n: "İlaç", u: "ilaç", w: 0.045, f: 500, q: 17, b: 0.1 }];
+  const FN = { TUR: ["Vestel", "Togg", "Baykar", "LC Waikiki", "Ülker", "Abdi İbrahim"], ESP: ["BQ", "SEAT", "Indra", "Zara", "Chupa Chups", "Almirall"], CZE: ["Tesla Brno", "Skoda", "Ceska Zbrojovka", "Bata", "Kofola", "Zentiva"], ISR: ["Elscint", "Israel Motor", "Elbit", "Castro", "Osem", "Teva"], UKR: ["Ukrtelecom", "ZAZ", "Antonov", "Vorozhba", "Roshen", "Farmak"], SAU: ["STC", "Ceer", "SAMI", "Jarir", "Almarai", "SPIMACO"], IRN: ["Snowa", "Saipa", "DIO", "Şiraz Halı", "Mihan", "Daroupakhsh"], RUS: ["Samsung", "Lada", "Kalaşnikov", "Gloria Jeans", "Baltika", "Pharmstandard"], POL: ["Unitra", "Polonez", "PZL", "Reserved", "Wedel", "Polpharma"], NLD: ["Philips", "DAF", "Fokker", "C&A", "Douwe Egberts", "Organon"], FIN: ["Nokia", "Valmet", "Patria", "Marimekko", "Fazer", "Orion"] };
+  const FIRMS = [["GBR", 0, "iPhone", 80], ["RUS", 0, "Samsung", 76], ["FIN", 0, "Nokia", 62], ["NLD", 0, "Philips", 56], ["SWE", 0, "Ericsson", 54], ["DEU", 0, "Siemens", 58], ["DEU", 1, "Mercedes", 80], ["DEU", 1, "BMW", 76], ["GBR", 1, "Land Rover", 62], ["FRA", 1, "Renault", 62], ["ITA", 1, "Ferrari", 68], ["RUS", 1, "Lada", 44], ["CZE", 1, "Skoda", 54], ["SWE", 1, "Volvo", 60], ["ROU", 1, "Dacia", 40], ["DEU", 2, "Rheinmetall", 72], ["GBR", 2, "BAE Systems", 70], ["FRA", 2, "Dassault", 68], ["RUS", 2, "Kalaşnikov", 72], ["ITA", 2, "Leonardo", 56], ["SWE", 2, "Saab", 58], ["UKR", 2, "Antonov", 48], ["ESP", 3, "Zara", 70], ["SWE", 3, "H&M", 62], ["DEU", 3, "Adidas", 72], ["GBR", 3, "Burberry", 56], ["FRA", 3, "Louis Vuitton", 70], ["ITA", 3, "Gucci", 66], ["POL", 3, "Reserved", 42], ["TUR", 3, "LC Waikiki", 26], ["CHE", 4, "Nestlé", 76], ["FRA", 4, "Danone", 66], ["GBR", 4, "Unilever", 68], ["ITA", 4, "Barilla", 58], ["DEU", 4, "Haribo", 54], ["DNK", 4, "Arla", 50], ["GRC", 4, "Fage", 38], ["DEU", 5, "Bayer", 76], ["CHE", 5, "Novartis", 72], ["FRA", 5, "Sanofi", 66], ["GBR", 5, "AstraZeneca", 66], ["DNK", 5, "Novo Nordisk", 56], ["BEL", 5, "Janssen", 46], ["HUN", 5, "Gedeon Richter", 40]];
   const initFirms = () => {
     S.firms = FIRMS.map(([c, s, n, q], i) => ({ id: i, c: C.findIndex((z) => z.code === c), s, n, q: q + Math.round(rnd() * 8 - 4), b: q, cd: 0, pw: 0 }));
     S.fid = S.firms.length;
@@ -142,7 +142,7 @@
   function foundFirm(c, s) {
     if (!alive(c) || firmsOf(c).some((f) => f.s === s) || S.mon[c] < fcost(c, s)) return false;
     S.mon[c] -= fcost(c, s);
-    const z = FN[C[c].code], nm = z ? z[s] : C[c].n + " " + ["Radyo", "Otomobil", "Silah", "Tekstil", "Gıda", "İlaç"][s];
+    const z = FN[C[c].code], nm = z ? z[s] : C[c].n + " " + ["Telefon", "Otomobil", "Silah", "Tekstil", "Gıda", "İlaç"][s];
     S.firms.push({ id: S.fid++, c, s, n: nm, q: SEC[s].q + rnd() * 4, b: SEC[s].q + 10, cd: 0, pw: 0 });
     mkt();
     news("deal", nm + " kuruldu", C[c].n + " " + SEC[s].n.toLocaleLowerCase("tr") + " pazarına girdi. Rakipler çok güçlü, ama her dev bir gün küçüktü.", [c], 0);
@@ -157,7 +157,7 @@
     const x = rnd(), k = x < p ? 2 : x < p + 0.55 ? 1 : 0;
     f.q = Math.min(100, f.q + (k === 2 ? 26 : k === 1 ? 5 + rnd() * 2 : 1) * (1 - f.q / 125));
     mkt();
-    if (k === 2) news("crowd", f.n + " herkesi şaşırttı", ["Yeni model salonlarda baş köşeye kuruldu.", "Yeni modeli almak için kapılarda kuyruk var.", "Yeni uçağı görmek için ordular sıraya girdi.", "Yeni kumaşı moda evlerinin gözdesi oldu.", "Yeni ürünü sofralardan eksik olmuyor.", "Yeni ilacı hastanelerin ilk tercihi oldu."][f.s] + " Dünya pazarındaki payı %" + Math.round(f.sh * 100) + ".", [f.c], 1);
+    if (k === 2) news("crowd", f.n + " herkesi şaşırttı", ["Yeni telefonu almak için mağaza önünde sabahlayanlar var.", "Yeni modeli için aylarca sıra bekleniyor.", "Yeni uçağı görmek için ordular sıraya girdi.", "Yeni kumaşı moda evlerinin gözdesi oldu.", "Yeni ürünü sofralardan eksik olmuyor.", "Yeni ilacı hastanelerin ilk tercihi oldu."][f.s] + " Dünya pazarındaki payı %" + Math.round(f.sh * 100) + ".", [f.c], 1);
     return k;
   }
   function priceWar(id) {
@@ -473,7 +473,7 @@
         if (isSt[r]) s1 += 10 * h;
         s2 += S.B[r][0] * 4 * h;
         if (!k) {
-          const v = 1.2 + 2 * Math.sqrt(popR(r));
+          const v = 1.2 + 2 * Math.sqrt(popR(r) * S.nf[c]);
           if (S.home[r] === c) m1 += v;
           else m2 += v * 0.4;
         }
@@ -487,9 +487,9 @@
       cnt[i] += n;
       bat[i] += n;
     });
-    const TR = tradeRows(c, base), trd = sum(TR.map((z) => z.v)), g0 = base + ocI, tr = g0 * (e3 - 1), g1 = g0 + tr + fab + trd, tx = g1 * (TAX[S.tax[c]][1] - 1), sp = (g1 + tx) * (supF(c) - 1), U = cnt.map((n, i) => n * UN[i].up), up0 = sum(U), bt = sum(bat.map((n, i) => n * UN[i].up)), lg4 = has(c, "k4") ? 0.2 : 0, adm = oc2 * ADM, up = (up0 + bt) * (1 - lg4) + adm;
+    const TR = tradeRows(c, base), trd = sum(TR.map((z) => z.v)), nuf = base * (S.nf[c] - 1) * 0.6, g0 = base + ocI + nuf, tr = g0 * (e3 - 1), g1 = g0 + tr + fab + trd, tx = g1 * (TAX[S.tax[c]][1] - 1), sp = (g1 + tx) * (supF(c) - 1), U = cnt.map((n, i) => n * UN[i].up), up0 = sum(U), bt = sum(bat.map((n, i) => n * UN[i].up)), lg4 = has(c, "k4") ? 0.2 : 0, adm = oc2 * ADM, up = (up0 + bt) * (1 - lg4) + adm;
     const O = cnt.map((n, i) => n * UN[i].oil), uo = sum(O), k0 = (has(c, "z1") ? 0.75 : 1) * (has(c, "e5") ? 0.5 : 1), inc0 = g1 + tx + sp, mm = (m1 + m2 + 6) * supF(c), fx = S.mk.fx[c], fh = S.mk.fh[c], bill = S.mk.i[c] * 0.1, surp = Math.max(0, S.mk.x[c] - S.mk.i[c]) * 0.08, ctp = c === S.me ? sum(S.ct.map((z) => Math.max(0, z.v))) : 0, ctn = c === S.me ? -sum(S.ct.map((z) => Math.min(0, z.v))) : 0, kor = c === S.me && patron(c) >= 0 ? g1 * 0.1 : 0, ham = c === S.me ? sum(S.pat.map((q, x) => q === c && alive(x) && !atWar(x, c) ? S.lastInc[x] * 0.1 : 0)) : 0, inc = inc0 + ham + fx + fh + surp + ctp, inf = idleTax(c, inc);
-    return { inc: Math.round(inc), up: Math.round(up), net: Math.round(inc - up - inf - kor - bill - ctn), oil: Math.round(o1 + o2), use: Math.round(uo * k0), onet: Math.round(o1 + o2 - uo * k0), st: Math.round(4 + s1 + s2), mp: Math.round(mm), P: { fx, fh, bill, surp, ctp, ctn, kor, ham, trd, TR, inf, base, ocI, fab, tr, tx, sp, U, cnt, bt, lg: (up0 + bt) * lg4, adm, oc: oc2, o1, o2, O, osv: uo * (1 - k0), s1, s2, m1, m2, ms: mm - (m1 + m2 + 6) } };
+    return { inc: Math.round(inc), up: Math.round(up), net: Math.round(inc - up - inf - kor - bill - ctn), oil: Math.round(o1 + o2), use: Math.round(uo * k0), onet: Math.round(o1 + o2 - uo * k0), st: Math.round(4 + s1 + s2), mp: Math.round(mm), P: { nuf, fx, fh, bill, surp, ctp, ctn, kor, ham, trd, TR, inf, base, ocI, fab, tr, tx, sp, U, cnt, bt, lg: (up0 + bt) * lg4, adm, oc: oc2, o1, o2, O, osv: uo * (1 - k0), s1, s2, m1, m2, ms: mm - (m1 + m2 + 6) } };
   }
   function supRows(c) {
     const L = [], F = foes(c), t = TAX[S.tax[c]];
@@ -498,6 +498,7 @@
       if (q >= 0.8 && S.sup[c] < 85) L.push(["Mağazalar kaliteli ürünle dolu", Math.round((q - 0.7) * 7) / 10]);
       else if (q < 0.6) L.push(["Mağazalar boş, ürün yok", -Math.round((0.65 - q) * 30) / 10]);
     }
+    if (c === S.me && S.wf > 0 && S.sup[c] < 92) L.push(["Sağlık ve eğitim harcaması", Math.max(0.1, Math.round(Math.min(1.2, S.wf * 6) * 10) / 10)]);
     if (S.inf[c] >= 10) L.push(["Hayat pahalılığı, enflasyon %" + Math.round(S.inf[c]), -Math.min(2.5, Math.round(S.inf[c] * 0.4) / 10)]);
     if (t[2]) L.push(["Vergi: " + t[0].toLocaleLowerCase("tr"), t[2]]);
     if (F.length) {
@@ -1883,6 +1884,100 @@
     S.nr = Array(K).fill(0);
     for (const c of S.own) S.nr[c]++;
   }
+  const BUT = [["Sanayi", "Fabrika, petrol kuyusu, tank fabrikası, laboratuvar kurar"], ["Şirket ve Ar-Ge", "Markalarını geliştirir, yeni şirket kurar"], ["Bilim", "Sıradaki araştırmayı başlatır"], ["Nüfus ve sağlık", "Nüfus büyür, gelir ve asker adayı artar, destek yükselir"], ["Ordu", "Zayıf sınırlarına asker basar"]];
+  const TORD = ["e1", "k1", "z1", "k2", "e2", "h1", "e3", "z2", "k3", "e4", "h2", "z3", "k4", "h3", "z4", "e5", "k5", "z5", "h4"];
+  function butNext(k) {
+    const c = S.me;
+    if (k === 0) {
+      const L = regs(c).filter((r) => !occ(r) && !S.bt[r] && !(S.nk[r] > S.turn)), n = [0, 0, 0, 0];
+      for (const r of L) for (let i = 0; i < 4; i++) n[i] += S.B[r][i];
+      const by = L.slice().sort((a, b) => S.inc[b] - S.inc[a]), inn = by.filter((r) => !R[r].adj.some((y) => S.own[y] !== c && !ally(S.own[y], c))).concat(by), go = (i, A) => {
+        const r = A.find((r2) => S.B[r2][i] < BD[i].max && (i !== 1 || R[r2].t.includes("O")));
+        return r === void 0 ? null : { n: BD[i].n + " (" + R[r].n + ")", c: bCost(c, i), f: () => build(r, i) };
+      };
+      return budget(c).onet < 0 && go(1, by) || !n[2] && n[0] > 1 && go(2, by) || !n[3] && n[0] > 2 && go(3, inn) || n[2] < Math.floor(L.length / 9) && go(2, by) || n[3] < 2 && n[0] > 7 && go(3, inn) || go(0, inn) || go(1, by) || go(2, by);
+    }
+    if (k === 1) {
+      const F = firmsOf(c), A = F.filter((f) => f.cd <= S.turn && f.q < 97).sort((a, b) => a.q - b.q), miss = SEC.map((_, i) => i).filter((i) => !F.some((f) => f.s === i)).sort((a, b) => SEC[a].f - SEC[b].f);
+      if (miss.length && (!F.length || F.every((f) => f.q > 42))) return { n: SEC[miss[0]].n + " şirketi kurmak", c: fcost(c, miss[0]), f: () => foundFirm(c, miss[0]) };
+      if (A.length) {
+        const f = A[0];
+        return { n: f.n + " Ar-Ge", c: rdCost(f), f: () => {
+          const q = rnd2(f.id);
+          if (q === 2) S.bl.push("BÜYÜK BULUŞ: " + f.n);
+          return q >= 0;
+        } };
+      }
+      return F.length && F.some((f) => f.q < 97) ? { n: "Ar-Ge ekipleri çalışıyor", c: Math.max(...F.map(rdCost)), w: 1 } : null;
+    }
+    if (k === 2) {
+      const t = TORD.find((t2) => techState(c, t2) === "open");
+      if (!t) return S.res[c] ? { n: "Araştırma sürüyor", c: TCOST[2], w: 1 } : null;
+      const q = { n: TC[t].n, c: TCOST[+t[1] - 1], f: () => research(c, t) };
+      if (S.res[c]) q.w = 1;
+      return q;
+    }
+    if (k === 4) {
+      const b = budget(c);
+      if (b.net < b.inc * 0.12) return { n: "Ordu masrafı sınırda, bekliyor", c: Math.round(b.inc * 0.8), w: 1 };
+      const F = [...front()].filter(([r2]) => canBuy(r2, 0, 1) !== void 0 && !occ(r2) && !S.bt[r2] && !(S.nk[r2] > S.turn) && prodLeft(r2) > 0).sort((a, b2) => a[1].lv - b2[1].lv || b2[1].need - a[1].need);
+      if (!F.length || F[0][1].lv === 2) return null;
+      const r = F[0][0], i = [4, 3, 0].find((i2) => unlocked(c, i2) && S.st[c] >= UN[i2].st && S.mp[c] >= UN[i2].mp && (i2 === 0 || b.onet > UN[i2].oil && all(r)[0] >= 3));
+      if (i === void 0) return { n: "İnsan gücü bekleniyor", c: Math.round(b.inc * 0.8), w: 1 };
+      return { n: UN[i].n + " (" + R[r].n + ")", c: uc(c, i), f: () => buy(r, i, 1) };
+    }
+    return null;
+  }
+  function autoBudget() {
+    const c = S.me;
+    S.bl = [];
+    S.wf = 0;
+    if (!alive(c) || S.auto) return;
+    const tot = sum(S.bp);
+    if (!tot && !sum(S.bk)) return;
+    const b = budget(c), ex = S.bx && tot ? Math.max(0, S.mon[c] - Math.max(300, b.inc * 1.5)) * 0.3 : 0, pay = Math.min(S.mon[c], Math.max(0, b.net) + ex);
+    for (let k = 0; k < 5; k++) {
+      const x = Math.floor(pay * S.bp[k] / 100);
+      S.mon[c] -= x;
+      S.bk[k] += x;
+    }
+    const cnt = {};
+    for (let k = 0; k < 5; k++) {
+      if (!S.bp[k]) {
+        S.mon[c] += S.bk[k];
+        S.bk[k] = 0;
+        continue;
+      }
+      if (k === 3) {
+        const x = S.bk[3];
+        S.bk[3] = 0;
+        if (x > 0) {
+          const p = popC(c);
+          S.nf[c] = Math.min(2, S.nf[c] + x / (p / S.nf[c] * 1500 * S.nf[c] * S.nf[c]));
+          S.wf = x / Math.max(1, b.inc);
+          S.bl.push("Nüfus " + (Math.round((popC(c) - p) * 100) / 100).toLocaleString("tr") + " milyon arttı");
+        }
+        continue;
+      }
+      let g2 = 0, q = butNext(k);
+      while (q && !q.w && q.c <= S.bk[k] && g2++ < 30) {
+        const m0 = S.mon[c];
+        S.mon[c] = S.bk[k];
+        const ok = q.f();
+        S.bk[k] = S.mon[c];
+        S.mon[c] = m0;
+        if (!ok) break;
+        cnt[q.n] = (cnt[q.n] || 0) + 1;
+        q = butNext(k);
+      }
+      const cap = q ? q.c * (q.w ? 1.5 : 1) : 0;
+      if (S.bk[k] > cap && (!q || q.w)) {
+        S.mon[c] += Math.floor(S.bk[k] - cap);
+        S.bk[k] = Math.floor(cap);
+      }
+    }
+    for (const n in cnt) S.bl.push(n + (cnt[n] > 1 ? " × " + cnt[n] : ""));
+  }
   function startRound() {
     S.turn++;
     counts();
@@ -1972,6 +2067,8 @@
     }
     {
       marketStep();
+      for (let c = 0; c < K; c++) S.nf[c] = Math.min(2, S.nf[c] + 1e-3);
+      autoBudget();
       histStep();
       const t0 = S.tr0;
       S.tr0 = tiers();
@@ -2175,7 +2272,7 @@
   }
   function newGame(me, diff, target, seed) {
     const f = () => Array(K).fill(0), z = () => R.map(Z);
-    S = { v: 3, firms: [], ct: [], gm: Array(K).fill(1), mk: { x: f(), i: f(), fx: f(), fh: f(), sat: f().fill(1) }, sn: {}, ta: {}, inf: f(), pat: Array(K).fill(-1), pm: f(), lastInc: eco0.slice(), nr: C.map((_, c) => start0(c)), tr0: f(), tax: Array(K).fill(1), sup: Array(K).fill(70), cas: f(), mp: f(), st: f(), supL: [], bt: {}, leg: R.map((r) => r.c), w: Array(N).fill(0), mh: Array(N).fill(40), nk: {}, me, diff, target, rs: seed || Date.now() & 2147483647, turn: 1, own: R.map((r) => r.c), home: R.map((r) => r.c), U: z(), D: z(), Q: z(), B: R.map((r) => [0, 0, r.t.includes("B") ? 1 : 0, 0]), inc: [], oilb: [], mon: f(), oil: f(), thr: f(), lv: f(), cq: f(), dry: f(), tech: C.map(() => []), res: C.map(() => null), ag: [], rel: Array(K * K).fill(0), W: {}, T: {}, coal: {}, pc: {}, ic: {}, tr: {}, gf: {}, ask: [], ord: [], xo: [], A: {}, dp: [], bm: {}, rp: [], log: [], sid: 0, sp: {}, news: [], hist: [], ev: [], over: "" };
+    S = { v: 3, nf: Array(K).fill(1), bp: [0, 0, 0, 0, 0], bk: [0, 0, 0, 0, 0], bx: 1, bl: [], wf: 0, firms: [], ct: [], gm: Array(K).fill(1), mk: { x: f(), i: f(), fx: f(), fh: f(), sat: f().fill(1) }, sn: {}, ta: {}, inf: f(), pat: Array(K).fill(-1), pm: f(), lastInc: eco0.slice(), nr: C.map((_, c) => start0(c)), tr0: f(), tax: Array(K).fill(1), sup: Array(K).fill(70), cas: f(), mp: f(), st: f(), supL: [], bt: {}, leg: R.map((r) => r.c), w: Array(N).fill(0), mh: Array(N).fill(40), nk: {}, me, diff, target, rs: seed || Date.now() & 2147483647, turn: 1, own: R.map((r) => r.c), home: R.map((r) => r.c), U: z(), D: z(), Q: z(), B: R.map((r) => [0, 0, r.t.includes("B") ? 1 : 0, 0]), inc: [], oilb: [], mon: f(), oil: f(), thr: f(), lv: f(), cq: f(), dry: f(), tech: C.map(() => []), res: C.map(() => null), ag: [], rel: Array(K * K).fill(0), W: {}, T: {}, coal: {}, pc: {}, ic: {}, tr: {}, gf: {}, ask: [], ord: [], xo: [], A: {}, dp: [], bm: {}, rp: [], log: [], sid: 0, sp: {}, news: [], hist: [], ev: [], over: "" };
     for (let c = 0; c < K; c++) {
       const my = regs(c), e = C[c].e, ti = eco0[c] * (1 - TRS / (1 + TRS));
       const o = R.map((r, i) => i).filter((i) => R[i].c === c && R[i].t.includes("O"));
@@ -2229,7 +2326,12 @@
       s.inc = s.inc.map((v, i) => Math.round(v / t[R[i].c] * eco0[R[i].c] * (1 - TRS / (1 + TRS))));
     }
     if (!s.mk) s.mk = { x: Array(K).fill(0), i: Array(K).fill(0), fx: Array(K).fill(0), fh: Array(K).fill(0), sat: Array(K).fill(1) };
+    if (s.firms) {
+      const O = { "Adlerwerk": "Mercedes", "Bergmann İlaç": "Bayer", "Rheinfunk": "Siemens", "Falkenau Silah": "Rheinmetall", "Albion Motor": "Land Rover", "Thames Radyo": "iPhone", "Lanark Tekstil": "Burberry", "Harrow Silah": "BAE Systems", "Etoile Otomobil": "Renault", "Valmont Havacılık": "Dassault", "Maison Colline": "Louis Vuitton", "Provans Gıda": "Danone", "Uralmet Silah": "Kalaşnikov", "Zarya Traktör": "Lada", "Volga Tahıl": "Baltika", "Vento Motor": "Ferrari", "Seta Como": "Gucci", "Oranje Radyo": "Philips", "Polder Gıda": "Douwe Egberts", "Helvet İlaç": "Novartis", "Alpina Çikolata": "Nestlé", "Nordstal Silah": "Saab", "Moravia Silah": "Ceska Zbrojovka", "Vltava Motor": "Skoda", "Iberia Gıda": "Chupa Chups", "Vistül Tekstil": "Reserved", "Nil Pamuk": "Cottonil", "Danya Süt": "Arla", "Tuna Radyo": "Orion", "Flaman İlaç": "Janssen", "Egea Zeytin": "Fage", "Bosfor Tekstil": "LC Waikiki", "Yıldız Radyo": "Vestel", "Anadolu Otomobil": "Togg", "Kartal Havacılık": "Baykar", "Ege Gıda": "Ülker", "Şifa İlaç": "Abdi İbrahim" };
+      for (const f of s.firms) f.n = O[f.n] || f.n;
+    }
     if (!s.ct) s.ct = [];
+    if (!s.nf) Object.assign(s, { nf: Array(K).fill(1), bp: [0, 0, 0, 0, 0], bk: [0, 0, 0, 0, 0], bx: 1, bl: [], wf: 0 });
     if (!s.gm) s.gm = Array(K).fill(1);
     const n0 = !s.firms;
     if (n0) s.firms = [];
@@ -2248,7 +2350,10 @@
       histStep();
     }
     if (old) S.tr0 = tiers();
-  }, TAX, addSup, SEC, mkt, firmsOf, foundFirm, fcost, rdCost, rdP, rnd2, priceWar, buyPrice, buyWill, buyFirm, popC, defQ, setGm: (c, g2) => {
+  }, TAX, BUT, butNext, addSup, setBut: (a, x) => {
+    S.bp = a.slice();
+    if (x !== void 0) S.bx = x;
+  }, SEC, mkt, firmsOf, foundFirm, fcost, rdCost, rdP, rnd2, priceWar, buyPrice, buyWill, buyFirm, popC, defQ, setGm: (c, g2) => {
     S.gm[c] = g2;
     if (g2 === 2) {
       for (const [b] of TP0[c]) if (alive(b)) addRel(c, b, -4);
