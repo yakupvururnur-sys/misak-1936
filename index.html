@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>MİSAK 1936</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="Avrupa ve Orta Doğu haritasında sıra tabanlı strateji oyunu.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MİSAK 1936">
+<link rel="apple-touch-icon" href="img/app.png"><link rel="icon" href="img/app.png">
+<script>window.onerror=function(m,f,l){var d=document.createElement("div");d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7a1f12;color:#fff;padding:10px;font:14px sans-serif";d.textContent="Hata: "+m+" ("+(f||"").split("/").pop()+":"+l+")";document.body&&document.body.appendChild(d)}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Noto+Serif:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="map" aria-label="Oyun haritası"></canvas>
+<div id="paper" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+ <header id="top">
+  <button id="bMe"><i id="tf" class="fl"></i><span class="nm"><b id="tn"></b><small id="tr"></small></span></button>
+  <div class="res v goal"><b id="goal"></b><small>Hedef</small></div>
+  <div class="res" id="rMon"><i class="ic cash"></i><p><b id="mon">0</b><small id="monD"></small></p></div>
+  <div class="res" id="rOil"><i class="ic barrel"></i><p><b id="oil">0</b><small id="oilD"></small></p></div>
+  <div class="res" id="rStl"><i class="ic ingot"></i><p><b id="stl">0</b><small id="stlD"></small></p></div>
+  <div class="res" id="rMpw"><i class="ic man"></i><p><b id="mpw">0</b><small id="mpwD"></small></p></div>
+  <div class="res" id="rSup"><i class="ic hrt"></i><p><b id="supv"></b><small id="infv"></small></p></div>
+  <div class="res v"><b id="turn">Tur 1</b><small id="date"></small></div>
+  <button id="threat"><span><b>Tehdit</b> <em id="thrT"></em></span><i id="bar"><u id="mark"></u></i></button>
+  <button id="undo" class="qb"></button><button id="bLay" class="qb"></button><button id="bSet" class="qb"></button>
+ </header>
+ <nav id="side"><button id="bFront"></button><button id="bNews"></button><button id="bDip"></button><button id="bFirm"></button><button id="bTrade"></button><button id="bArmy"></button><button id="bProv"></button><button id="bTech"></button></nav>
+ <button id="end" class="btn main">Turu bitir</button>
+ <aside id="panel" hidden></aside>
+ <aside id="rapor" hidden></aside>
+ <div id="cep" hidden></div>
+ <div id="leg" hidden></div>
+ <div id="tip" hidden></div>
+</div>
+
+<main id="menu">
+ <div class="sheet"><h1>MİSAK<span>1936</span></h1><p class="sub">Avrupa ve Orta Doğu strateji oyunu</p><div id="mBtns"></div></div>
+</main>
+<section id="pickC" hidden></section>
+<div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+<script src="map.js"></script><script src="engine.js"></script><script src="ui.js"></script>
+</body></html>
