@@ -1239,10 +1239,93 @@
     const w = S.W[key(ai, f)];
     if (!w) return -99;
     const p = Math.log2(power(f) / power(ai)), lost = (w.g[f] || 0) - (w.g[ai] || 0), dur = S.turn - w.t;
-    let v = 11 * p + 5 * lost + Math.min(22, dur * 2) - 14;
+    let v = 11 * p + 5 * lost + Math.min(22, dur * 2) - 14 + (S.turn - Math.max(w.last || w.t, w.t) > 6 ? Math.min(40, (S.turn - Math.max(w.last || w.t, w.t) - 6) * 4) : 0);
     const q = S.coal[f];
     if (q && q.m.includes(ai)) v += S.thr[f] > TH.calm ? -20 : 20;
-    return v;
+    const idl = S.turn - Math.max(w.last || w.t, w.t);
+    return idl > 14 ? Math.max(v, 12) : v;
+  }
+  const jtMem = (c) => S.jt && S.jt.m.includes(c) && alive(S.jt.t);
+  const jtAcc = (M2, u) => {
+    for (const k in S.A) {
+      const [x, y] = k.split(">").map(Number);
+      if (y === M2[0] && S.A[k] > S.turn && !M2.includes(x)) for (const b of M2) S.A[x + ">" + b] = Math.max(S.A[x + ">" + b] || 0, S.A[k]);
+    }
+    for (const a of M2) for (const b of M2) if (a !== b) S.A[a + ">" + b] = Math.max(S.A[a + ">" + b] || 0, u);
+  };
+  const jtFoe = (t) => power(t) + sum(allies(t).map(power)) * 0.6;
+  function jointPlan(t, M2) {
+    const c = S.me, old = { ...S.A }, all2 = [c, ...M2], us = sum(all2.map(power)), en = jtFoe(t);
+    jtAcc(all2, S.turn + 2);
+    const q = en / Math.max(1, us), L = M2.map((x) => {
+      let no = "";
+      if (!ally(x, c)) no = "Müttefikin değil";
+      else if (atWar(x, t)) return { x, p: 0, on: 1 };
+      else if (ally(x, t)) no = C[t].n + " ile de müttefik";
+      else if (treaty(x, t)) no = C[t].n + " ile saldırmazlığı var";
+      else if (!reachVia(x, t)) no = "Hedefe ulaşan yolu yok";
+      else if (q > 2.2) no = "Güç yetmez, daha çok müttefik lazım";
+      else if (S.pat[x] === t && rel(x, c) < 55) no = C[t].n + " koruması altında, ilişki 55 olmalı";
+      if (no) return { x, no };
+      return { x, p: Math.round(budget(x).inc * (0.7 + Math.max(0, q - 0.7) * 0.8) * (1 - rel(x, c) / 170) * (S.pat[x] === t ? 1.6 : 1) / 10) * 10 };
+    });
+    const me = reachVia(c, t);
+    S.A = old;
+    return { L, us, en, q, me, cost: sum(L.map((z) => z.p || 0)), ok: L.length > 0 && L.every((z) => !z.no) && me };
+  }
+  function wayTo(t) {
+    const c = S.me, old = S.A, q = [];
+    for (let x = 0; x < K; x++) if (x !== c && x !== t && alive(x) && !passes(x, c) && !atWar(x, c)) {
+      S.A = { ...old, [x + ">" + c]: S.turn + 9 };
+      if (reachVia(c, t)) q.push(x);
+    }
+    S.A = old;
+    return q.sort((a, b) => rel(b, c) - rel(a, c));
+  }
+  function jointWar(t, M2) {
+    const c = S.me, P = jointPlan(t, M2);
+    if (!P.ok || S.mon[c] < P.cost) return false;
+    for (const z of P.L) {
+      S.mon[c] -= z.p;
+      S.mon[z.x] += z.p;
+      if (S.pat[z.x] === t) S.pat[z.x] = -1;
+    }
+    S.jt = { t, m: [c, ...M2], s: S.turn };
+    jtAcc(S.jt.m, S.turn + 6);
+    if (!atWar(c, t)) declare(c, t);
+    for (const x of M2) if (alive(x) && !atWar(x, t) && !ally(x, t)) declare(x, t, "call");
+    for (const x of M2) addRel(x, c, 10);
+    news("summit", [c, ...M2].map((x) => C[x].n).join(", ") + " birlikte savaşta", "Ortak cephe " + ek(t, "e") + " karşı kuruldu. Müttefik ordular birbirinin toprağından geçebilecek.", [c, t, ...M2], 2);
+    return true;
+  }
+  function mobil() {
+    S.gs = S.gs || {};
+    for (let c = 0; c < K; c++) {
+      if (!alive(c) || !foes(c).length || S.gs[c] > S.turn) continue;
+      let l = 0, h = 0;
+      const my = [];
+      for (let r = 0; r < N; r++) if (S.home[r] === c && S.leg[r] === c) {
+        h++;
+        if (S.own[r] !== c) l++;
+        else if (!S.bt[r]) my.push(r);
+      }
+      if (l < 2 || l * 6 < h || !my.length) continue;
+      S.gs[c] = S.turn + 30;
+      const n = Math.max(4, Math.round(Math.sqrt(popC(c)) * (c === S.me ? 3 : [2, 3.5, 5][S.diff]))), F = my.filter((r) => R[r].adj.some((y) => atWar(S.own[y], c))), T = F.length ? F : my;
+      for (let i = 0; i < n; i++) S.D[T[i % T.length]][0]++;
+      addSup(c, 6);
+      if (c === S.me || atWar(c, S.me) || SUPER.includes(c)) news("crowd", C[c].n + " genel seferberlik ilan etti", "İşgale karşı " + n + " gönüllü birlik cepheye koştu. Anavatanını savunan halk kolay pes etmez.", [c], c === S.me || atWar(c, S.me) ? 2 : 0);
+    }
+  }
+  function jointStep() {
+    const j = S.jt;
+    if (!j) return;
+    j.m = j.m.filter((x) => alive(x) && atWar(x, j.t));
+    if (!alive(j.t) || !j.m.includes(S.me) || j.m.length < 2) {
+      S.jt = null;
+      return;
+    }
+    jtAcc(j.m, S.turn + 3);
   }
   const regVal = (r, ai) => S.home[r] === ai ? 30 : 22;
   function peaceScore(ai, f, o) {
@@ -1283,6 +1366,10 @@
     truce(ai, f);
     news("deal", C[f].n + " ile " + C[ai].n + " barış imzaladı", "Taraflar 8 tur boyunca birbirine saldırmamayı kabul etti.", [ai, f], 1);
   }
+  const trust = (a, b) => {
+    const t = S.T[key(a, b)], d = S.ta[key(a, b)];
+    return Math.max(t && t.k === "nap" ? 10 - (t.u - S.turn) : -1, d > S.turn ? 20 - (d - S.turn) : -1, (S.frd || {})[a] ? 9 : -1);
+  };
   function allyWill(ai, c) {
     if (atWar(ai, c)) return [-1, "Savaştasınız"];
     if (ally(ai, c)) return [-1, "Zaten müttefiksiniz"];
@@ -1290,6 +1377,7 @@
     if (allies(ai).length >= 3) return [-1, "Yeterince müttefiki var"];
     if (allies(c).length >= 4) return [-1, "En çok 4 müttefikin olabilir"];
     const need = 40 + Math.max(0, S.thr[c] - 40) / 3;
+    if (rel(ai, c) >= need && c === S.me && trust(ai, c) < 5) return [-1, trust(ai, c) < 0 ? "Önce saldırmazlık ya da ticaret anlaşması yapın" : "Anlaşmanız çok yeni, " + (5 - trust(ai, c)) + " tur sonra"];
     return rel(ai, c) >= need ? [1, "Kabul eder"] : [-1, "İlişki en az " + Math.round(need) + " olmalı"];
   }
   function napWill(ai, c) {
@@ -1453,7 +1541,10 @@
     S.gf[x] = (S.gf[x] || 0) + 1;
     S.mon[c] -= m;
     S.mon[x] += m;
-    addRel(x, c, Math.max(2, Math.min(18, Math.round(m / Math.max(120, budget(x).inc) * 22))));
+    S.gt = S.gt || {};
+    const gz = S.gt[x] || 0;
+    S.gt[x] = gz + 1;
+    addRel(x, c, Math.max(1, Math.round(Math.min(12, m / Math.max(120, budget(x).inc) * 16) / (1 + gz * 0.35))));
     return "";
   }
   function reachVia(x, y) {
@@ -1471,8 +1562,8 @@
     return false;
   }
   function expedition(c, F) {
-    const my = regs(c).map((r) => [r, gs(S.U[r])]).filter((x) => x[1] >= 8).sort((a, b) => b[1] - a[1]).slice(0, 2);
-    if (!my.length || S.xo.filter((o) => o.c === c).length > 3) return;
+    const my = regs(c).map((r) => [r, gs(S.U[r])]).filter((x) => x[1] >= (jtMem(c) ? 10 : 8)).sort((a, b) => b[1] - a[1]).slice(0, jtMem(c) ? 5 : 2);
+    if (!my.length || S.xo.filter((o) => o.c === c).length > (jtMem(c) ? 7 : 3)) return;
     const T = [];
     for (const f of F) if (reachVia(c, f)) for (const r of regs(f)) T.push(r);
     if (!T.length) return;
@@ -1749,8 +1840,14 @@
           S.ask.push({ k: "peace", a: c, mon: v > 28 ? Math.min(S.mon[c], Math.round(b.inc * (v > 45 ? 2 : 1) / 10) * 10) : 0 });
         }
       } else if (c < f || !reach(c, f)) {
-        const st = S.turn - w.last;
-        if (S.turn - w.t > 5 && (st > 3 ? rnd() < 0.4 : v + peaceWill(f, c) > 14 && rnd() < 0.25)) {
+        const st = S.turn - w.last, jn = S.jt && (S.jt.t === c && jtMem(f) || S.jt.t === f && jtMem(c)) ? S.jt.t === c ? f : c : -1;
+        if (jn >= 0) {
+          if (S.turn - w.t > 24 && peaceWill(jn, S.jt.t) > [34, 28, 22][S.diff] && rnd() < 0.3) {
+            truce(c, f);
+            addRel(jn, S.me, -10);
+            news("deal", C[jn].n + " ortak cepheden çekildi", "Kayıplar ağırlaşınca ayrı barış imzaladı. İttifakınız sürüyor.", [jn, S.jt.t, S.me], 1);
+          }
+        } else if (S.turn - w.t > 5 && (st > 3 ? rnd() < 0.4 : v + peaceWill(f, c) > 14 && rnd() < 0.25)) {
           truce(c, f);
           news("deal", C[c].n + " ile " + C[f].n + " barış imzaladı", "Cephelerde silahlar sustu.", [c, f], 0);
         }
@@ -2143,6 +2240,11 @@
       }
     }
     {
+      mobil();
+      jointStep();
+      if (S.gt && S.turn % 4 === 0) {
+        for (const x in S.gt) if (S.gt[x] > 0) S.gt[x]--;
+      }
       marketStep();
       for (let c = 0; c < K; c++) S.nf[c] = Math.min(2, S.nf[c] + 1e-3);
       autoBudget();
@@ -2349,7 +2451,7 @@
   }
   function newGame(me, diff, target, seed) {
     const f = () => Array(K).fill(0), z = () => R.map(Z);
-    S = { v: 3, late: Array(K).fill(0), bpo: null, nf: Array(K).fill(1), bp: [0, 0, 0, 0, 0], bk: [0, 0, 0, 0, 0], bx: 1, bl: [], wf: 0, firms: [], ct: [], gm: Array(K).fill(1), mk: { x: f(), i: f(), fx: f(), fh: f(), sat: f().fill(1) }, sn: {}, ta: {}, inf: f(), pat: Array(K).fill(-1), pm: f(), lastInc: eco0.slice(), nr: C.map((_, c) => start0(c)), tr0: f(), tax: Array(K).fill(1), sup: Array(K).fill(70), cas: f(), mp: f(), st: f(), supL: [], bt: {}, leg: R.map((r) => r.c), w: Array(N).fill(0), mh: Array(N).fill(40), nk: {}, me, diff, target, rs: seed || Date.now() & 2147483647, turn: 1, own: R.map((r) => r.c), home: R.map((r) => r.c), U: z(), D: z(), Q: z(), B: R.map((r) => [0, 0, r.t.includes("B") ? 1 : 0, 0]), inc: [], oilb: [], mon: f(), oil: f(), thr: f(), lv: f(), cq: f(), dry: f(), tech: C.map(() => []), res: C.map(() => null), ag: [], rel: Array(K * K).fill(0), W: {}, T: {}, coal: {}, pc: {}, ic: {}, tr: {}, gf: {}, ask: [], ord: [], xo: [], A: {}, dp: [], bm: {}, rp: [], log: [], sid: 0, sp: {}, news: [], hist: [], ev: [], over: "" };
+    S = { v: 3, jt: null, late: Array(K).fill(0), bpo: null, nf: Array(K).fill(1), bp: [0, 0, 0, 0, 0], bk: [0, 0, 0, 0, 0], bx: 1, bl: [], wf: 0, firms: [], ct: [], gm: Array(K).fill(1), mk: { x: f(), i: f(), fx: f(), fh: f(), sat: f().fill(1) }, sn: {}, ta: {}, inf: f(), pat: Array(K).fill(-1), pm: f(), lastInc: eco0.slice(), nr: C.map((_, c) => start0(c)), tr0: f(), tax: Array(K).fill(1), sup: Array(K).fill(70), cas: f(), mp: f(), st: f(), supL: [], bt: {}, leg: R.map((r) => r.c), w: Array(N).fill(0), mh: Array(N).fill(40), nk: {}, me, diff, target, rs: seed || Date.now() & 2147483647, turn: 1, own: R.map((r) => r.c), home: R.map((r) => r.c), U: z(), D: z(), Q: z(), B: R.map((r) => [0, 0, r.t.includes("B") ? 1 : 0, 0]), inc: [], oilb: [], mon: f(), oil: f(), thr: f(), lv: f(), cq: f(), dry: f(), tech: C.map(() => []), res: C.map(() => null), ag: [], rel: Array(K * K).fill(0), W: {}, T: {}, coal: {}, pc: {}, ic: {}, tr: {}, gf: {}, ask: [], ord: [], xo: [], A: {}, dp: [], bm: {}, rp: [], log: [], sid: 0, sp: {}, news: [], hist: [], ev: [], over: "" };
     for (let c = 0; c < K; c++) {
       const my = regs(c), e = C[c].e, ti = eco0[c] * (1 - TRS / (1 + TRS));
       const o = R.map((r, i) => i).filter((i) => R[i].c === c && R[i].t.includes("O"));
@@ -2428,7 +2530,7 @@
       histStep();
     }
     if (old) S.tr0 = tiers();
-  }, TAX, fundsBack, warBudget, cashEnd, BUT, butNext, addSup, setBut: (a, x) => {
+  }, TAX, wayTo, jointPlan, jointWar, jtFoe, fundsBack, warBudget, cashEnd, BUT, butNext, addSup, setBut: (a, x) => {
     S.bp = a.slice();
     if (x !== void 0) S.bx = x;
   }, SEC, mkt, firmsOf, foundFirm, fcost, rdCost, rdP, rnd2, priceWar, buyPrice, buyWill, buyFirm, popC, defQ, setGm: (c, g2) => {
