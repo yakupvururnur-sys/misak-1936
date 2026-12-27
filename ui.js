@@ -940,7 +940,7 @@
     if (k === "move") {
       const p = E.path(m, sel, t), n = p.length, x = p[0], xo = s.own[x], hot2 = !E.passes(xo, m);
       if (n > 1) h += '<p class="note">Yol: '.concat(p.slice(0, 4).map((z) => R[z].n).join(", ")).concat(n > 4 ? "..." : "", "</p>");
-      if (!E.gsum(f.map((v, i) => v - u[i])) && E.gsum(u) && !E.occ(sel)) {
+      if (!E.gsum(f.map((v, i) => v - u[i])) && E.gsum(u)) {
         const T = E.threats(sel, hot2 ? xo : -1).filter((z) => z.r !== x);
         if (T.length) h += '<p class="note warn">'.concat(R[sel].n, " boş kalıyor! ").concat(T.slice(0, 2).map((z) => R[z.r].n + (seen(z.r) ? " " + z.p + " saldırıyla" : " gücü bilinmiyor")).join(", "), " gelebilir.</p>");
       }
@@ -1217,7 +1217,7 @@
     const m = me(), gor = (z) => z.c === m || z.d === m || ["svs", "brs", "dvr", "atk", "air", "mis", "nuk"].includes(z.k) || z.t !== void 0 && seen(z.t) || z.f !== void 0 && seen(z.f), pickL = () => S().log.filter((z) => gor(z) && (md === "r" ? z.t === reg || z.f === reg || (z.m || []).includes(reg) : md === "b" ? z.c === m || z.d === m : true));
     const txt = () => {
       const s = S(), b = E.budget(m);
-      return "MİSAK 1936 kayıt, sürüm 15\n".concat(C[m].n, ", tur ").concat(s.turn, ", zorluk ").concat(DN[s.diff], ", para ").concat(s.mon[m], " (").concat(b.net, "), petrol ").concat(s.oil[m], ", tehdit ").concat(s.thr[m], ", savaş: ").concat(E.foes(m).map((x) => C[x].n).join(", ") || "yok", ", müttefik: ").concat(E.allies(m).map((x) => C[x].n).join(", ") || "yok", "\nSavaşlar: ").concat(Object.keys(s.bt).filter((r) => s.own[r] === m || s.bt[r].P.some((p) => p.c === m)).map((r) => R[r].n + " " + s.bt[r].P.map((p) => C[p.c].n + " " + p.u.join("/")).join(" + ") + " karşı " + E.all(+r).join("/")).join("; ") || "yok", "\nBölgelerim: ").concat(E.regs(m).map((r) => R[r].n + (E.sum(E.all(r)) ? " [" + E.all(r).join("/") + "]" : "")).join(", "), "\nEmirler: ").concat(s.ord.map((o) => R[o.at].n + "→" + R[o.to].n + " " + o.k + " " + o.u.join("/")).join("; ") || "yok", "\n\n") + S().log.slice(-250).map((z) => "T" + z.n + " " + logT2(z, 1)).join("\n");
+      return "MİSAK 1936 kayıt, sürüm 16\n".concat(C[m].n, ", tur ").concat(s.turn, ", zorluk ").concat(DN[s.diff], ", para ").concat(s.mon[m], " (").concat(b.net, "), petrol ").concat(s.oil[m], ", tehdit ").concat(s.thr[m], ", savaş: ").concat(E.foes(m).map((x) => C[x].n).join(", ") || "yok", ", müttefik: ").concat(E.allies(m).map((x) => C[x].n).join(", ") || "yok", "\nSavaşlar: ").concat(Object.keys(s.bt).filter((r) => s.own[r] === m || s.bt[r].P.some((p) => p.c === m)).map((r) => R[r].n + " " + s.bt[r].P.map((p) => C[p.c].n + " " + p.u.join("/")).join(" + ") + " karşı " + E.all(+r).join("/")).join("; ") || "yok", "\nBölgelerim: ").concat(E.regs(m).map((r) => R[r].n + (E.sum(E.all(r)) ? " [" + E.all(r).join("/") + "]" : "")).join(", "), "\nEmirler: ").concat(s.ord.map((o) => R[o.at].n + "→" + R[o.to].n + " " + o.k + " " + o.u.join("/")).join("; ") || "yok", "\n\n") + S().log.slice(-250).map((z) => "T" + z.n + " " + logT2(z, 1)).join("\n");
     };
     const body = () => {
       const L = pickL().slice(-160).reverse();
@@ -1375,7 +1375,7 @@
         h = '<div class="seg">'.concat(PR.map((z, i) => '<button data-m="bh:'.concat(i, '" class="').concat(z[1].join() === s.bp.join() ? "on" : "", '">').concat(z[0], "<small>").concat(["her şeyi ben yaparım", "hepsinden biraz", "ekonomi ve nüfus", "ağırlık orduda"][i], "</small></button>")).join(""), "</div>").concat(E.BUT.map((z, k) => {
           const v = s.bp[k], q = v && k !== 3 ? E.butNext(k) : null;
           return '<div class="bq"><div><b>'.concat(z[0], "</b><small>").concat(v && k !== 3 ? q ? "Sırada: ".concat(q.n, ", ").concat(fmt(Math.min(s.bk[k], q.c)), " / ").concat(fmt(q.c)) : "Şu an iş yok, para kasana döner" : z[1], '</small></div><button class="pm" data-m="bm:').concat(k, '" aria-label="').concat(z[0], ' azalt" ').concat(v ? "" : "disabled", '>−</button><i class="tb"><u style="width:').concat(v, '%"></u></i><button class="pm" data-m="ba:').concat(k, '" aria-label="').concat(z[0], ' artır" ').concat(tot < 100 ? "" : "disabled", '>+</button><b class="bv">%').concat(v, "<small>").concat(fmt(Math.round(net * v / 100)), " / tur</small></b></div>");
-        }).join(""), '<div class="et"><span>Kasana kalan, %').concat(100 - tot, "</span><b>+").concat(fmt(Math.round(net * (100 - tot) / 100)), '</b></div><label class="chk"><input type="checkbox" data-i="bx" ').concat(s.bx ? "checked" : "", ">Kasada biriken fazla parayı da yavaş yavaş yatır</label>").concat(s.bl.length ? '<h4>Geçen tur yapılanlar</h4><p class="note">'.concat(s.bl.join(", "), "</p>") : "");
+        }).join(""), '<div class="et"><span>Kasana kalan, %').concat(100 - tot, "</span><b>+").concat(fmt(Math.round(net * (100 - tot) / 100)), '</b></div><label class="chk"><input type="checkbox" data-i="bx" ').concat(s.bx ? "checked" : "", ">Kasada biriken fazla parayı da yavaş yavaş yatır</label>").concat(E.sum(s.bk) > 0 ? '<div class="row"><div><b>Fonlarda '.concat(fmt(E.sum(s.bk)), ' para bekliyor</b>Acil durumda hepsini kasana çekebilirsin</div><button class="btn sm" data-m="fc">Kasaya çek</button></div>') : "").concat(s.bl.length ? '<h4>Geçen tur yapılanlar</h4><p class="note">'.concat(s.bl.join(", "), "</p>") : "");
       }
       if (t === "e") {
         const L = E.infRows(m), z = E.sum(L.map((x) => x[1])), v = s.inf[m];
@@ -1411,6 +1411,12 @@
           after2();
         }
         return;
+      }
+      if (a === "fc") {
+        keep();
+        E.fundsBack();
+        snd.coin();
+        after2();
       }
       if (a === "bh" || a === "ba" || a === "bm") {
         keep();
@@ -2390,6 +2396,11 @@
           for (let c = 0; c < K; c++) if (c !== m) E.addRel(m, c, -5);
         }
       }
+      if (q.k === "sef") {
+        if (!E.atWar(a, m) || !E.sum(s.bp)) continue;
+        const fn = E.sum(s.bk), v = await modal2('<div class="hd">'.concat(flag(a), "<div><h2>").concat(C[a].n, " sana savaş açtı</h2></div></div><p>Otomatik bütçen hâlâ barış düzeninde. Savaş bütçesine geçersen gelirinin %60 kadarı cepheye asker basar").concat(fn > 0 ? ", yatırım için ayrılan <b>".concat(fmt(fn), "</b> para da kasana döner") : "", '.</p><p class="note">Barış imzalanınca eski yüzdelerine kendiliğinden döner.</p><div class="fx"><button class="btn red" data-m="y">Savaş bütçesine geç</button><button class="btn" data-m="n">Aynı kalsın</button></div>'));
+        if (v === "y") E.warBudget(true);
+      }
       if (q.k === "sip") {
         const f = s.firms.find((f2) => f2.id === q.id);
         if (!f || f.c !== m || E.blocked(a, m)) continue;
@@ -2482,9 +2493,19 @@
     }
   }
   const wait = (t) => new Promise((r) => setTimeout(r, t));
+  let maasT = 0;
   async function endTurn() {
     if (busy || !$("modal").hidden) return;
     const s = S();
+    if (maasT !== s.turn && E.cashEnd() < 0) {
+      maasT = s.turn;
+      const b = E.budget(s.me), v = await modal2(mh("Maaşlara para yetmiyor") + "<p>Kasanda <b>".concat(fmt(s.mon[s.me]), '</b> para var, bu tur <b class="neg">').concat(sg(b.net), '</b> yazacak.</p><p class="note">').concat(s.late[s.me] ? "Geçen ay da ödeyemedin. Bu ay askerler dağılacak." : "İlk ay sadece uyarı alırsın, ikinci ayda askerler dağılır.", '</p><div class="fx"><button class="btn main" data-m="e">Ekonomiyi aç</button><button class="btn" data-m="y">Yine de turu bitir</button></div>'));
+      if (v === "e") return eco2("p");
+      if (v !== "y") {
+        maasT = 0;
+        return;
+      }
+    }
     busy = true;
     skip = false;
     sel = -1;

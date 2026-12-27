@@ -224,20 +224,24 @@
     SEC.forEach((z, s) => {
       const l = S.firms.filter((f) => f.s === s && alive(f.c)).sort((a, b) => b.v - a.v)[0];
       if (!l) return;
-      if (S.ld[s] >= 0 && S.ld[s] !== l.id && S.turn > 2) news(l.c === m ? "crowd" : "deal", l.n + " " + z.u + " pazarında zirvede", ek(l.c, "in") + " markası dünya birinciliğini ele geçirdi. Pazar payı %" + Math.round(l.sh * 100) + ".", [l.c], l.c === m ? 2 : 1);
+      const o = S.firms.find((f) => f.id === S.ld[s]);
+      if (o && o.id !== l.id && alive(o.c) && l.v < o.v * 1.12) return;
+      if (o && o.id !== l.id && S.turn > 2 && S.turn - ((S.lt = S.lt || {})[s] || -9) > 7 && (S.lt[s] = S.turn)) news(l.c === m ? "crowd" : "deal", l.n + " " + z.u + " pazarında zirvede", ek(l.c, "in") + " markası dünya birinciliğini ele geçirdi. Pazar payı %" + Math.round(l.sh * 100) + ".", [l.c], l.c === m ? 2 : 1);
       S.ld[s] = l.id;
     });
-    if (S.auto || !alive(m) || S.turn < 4 || S.turn % 4 || rnd() > 0.75) return;
+    const evde = regs(m).length && R.some((q, r) => S.home[r] === m && (S.bt[r] || S.leg[r] === m && S.own[r] !== m));
+    if (S.auto || !alive(m) || S.turn < 4 || S.turn % 4 || evde || rnd() > 0.75) return;
+    const enaz = Math.max(12, Math.round((S.lastInc[m] || 500) * 0.035));
     const F = firmsOf(m).filter((f) => f.q >= 20), X = TP0[m].map((z) => z[0]).concat(neighC(m)).filter((c, i, a) => a.indexOf(c) === i && c !== m && alive(c) && !blocked(c, m) && rel(c, m) > -20);
     if (!X.length) return;
     if (F.length && rnd() < 0.6) {
       const f = pick(F), a = pick(X);
-      S.ask.push({ k: "sip", a, s: f.s, id: f.id, v: Math.max(8, Math.round(eco0[a] * SEC[f.s].w * (0.12 + f.q / 260))) });
+      S.ask.push({ k: "sip", a, s: f.s, id: f.id, v: Math.max(enaz, Math.round(eco0[a] * SEC[f.s].w * (0.12 + f.q / 260))) });
     } else {
       const L = S.firms.filter((f) => X.includes(f.c) && f.q > 45);
       if (L.length) {
         const f = pick(L);
-        S.ask.push({ k: "mrk", a: f.c, id: f.id, v: Math.max(6, Math.round(eco0[m] * SEC[f.s].w * 0.35)) });
+        S.ask.push({ k: "mrk", a: f.c, id: f.id, v: Math.max(enaz, Math.round(eco0[m] * SEC[f.s].w * 0.35)) });
       }
     }
   }
@@ -501,6 +505,7 @@
     if (c === S.me && S.wf > 0 && S.sup[c] < 92) L.push(["Sağlık ve eğitim harcaması", Math.max(0.1, Math.round(Math.min(1.2, S.wf * 6) * 10) / 10)]);
     if (S.inf[c] >= 10) L.push(["Hayat pahalılığı, enflasyon %" + Math.round(S.inf[c]), -Math.min(2.5, Math.round(S.inf[c] * 0.4) / 10)]);
     if (t[2]) L.push(["Vergi: " + t[0].toLocaleLowerCase("tr"), t[2]]);
+    if (S.sup[c] > 68) L.push(["Halkın beklentisi yükseldi", -Math.round((S.sup[c] - 65) * 0.7) / 10]);
     if (F.length) {
       const st = F.some((x) => S.W[key(x, c)].a === c);
       L.push([st ? "Savaş yorgunluğu" : "Savunma savaşı", st ? -[0.4, 0.6, 0.8][S.diff] : -0.2]);
@@ -944,6 +949,11 @@
       S.leg[r] = c;
       return;
     }
+    if (S.home[r] === d) {
+      S.lh = S.lh || {};
+      S.lh[d] = (S.lh[d] || 0) + (R[r].cap ? 3 : 1);
+      addSup(d, R[r].cap ? -9 : -3);
+    }
     const w = S.W[key(c, d)];
     if (w) {
       w.last = S.turn;
@@ -1189,6 +1199,7 @@
     if (!why || why === "call") addThreat(a, TP.war);
     if (!why || why === "call") news("tanks", C[a].n + ", " + ek(b, "e") + " savaş ilan etti", "Birlikler sınırı geçmeye hazırlanıyor. Tarafsız ülkeler itidal çağrısı yaptı.", [a, b], 1);
     if (why === "ally") news("tanks", C[a].n + " müttefikinin yanında savaşa girdi", "Hedefte " + C[b].n + " var. Savaş genişliyor.", [a, b], 1);
+    if (b === S.me && !S.auto && sum(S.bp) && S.bp[4] < 40 && !S.bpo && !S.ask.some((q) => q.k === "sef")) S.ask.push({ k: "sef", a });
     delete S.ta[key(a, b)];
     if (S.pat[b] === a) S.pat[b] = -1;
     if (S.pat[a] === b) S.pat[a] = -1;
@@ -1514,7 +1525,7 @@
     S.mon[c] = Math.min(S.mon[c], b.inc * [5, 8, 11][S.diff]);
     if (!F.length && S.turn > 10 && S.thr[c] < 60 && Object.keys(S.W).length < [2, 3, 6][S.diff] && rnd() < S.ag[c] * [0.016, 0.026, 0.07][S.diff]) {
       const p = power(c);
-      const t = neighC(c).filter((x) => !(patron(x) >= 0 && patron(x) !== c && (ally(patron(x), c) || power(patron(x)) > p * 0.8 && rnd() < 0.75)) && !treaty(x, c) && rel(x, c) < 25 && p > power(x) * [2.1, 1.9, 1.5][smart] && (x !== S.me || S.turn > 10 && rnd() < [0.1, 0.25, 0.7][S.diff])).sort((x, y) => rel(x, c) + power(x) / p * 60 - (rel(y, c) + power(y) / p * 60));
+      const t = neighC(c).filter((x) => !(patron(x) >= 0 && patron(x) !== c && (ally(patron(x), c) || power(patron(x)) > p * 0.8 && rnd() < 0.75)) && !treaty(x, c) && rel(x, c) < 25 && p > power(x) * [2.1, 1.9, 1.5][smart] && (x !== S.me || S.turn > 10 && rnd() < [0.1, 0.25, 0.7][S.diff] * (power(x) < p * 0.3 ? [1.5, 2.4, 1.4][S.diff] : 1))).sort((x, y) => rel(x, c) + power(x) / p * 60 - (rel(y, c) + power(y) / p * 60));
       if (t.length) {
         declare(c, t[0]);
         F.push(t[0]);
@@ -1919,17 +1930,68 @@
     }
     if (k === 4) {
       const b = budget(c);
+      if (b.onet < 0 && S.oil[c] < -b.onet * 3) {
+        const m02 = S.mon[c];
+        S.mon[c] = 1e6;
+        const x = C.map((_, x2) => x2).filter((x2) => x2 !== c && alive(x2) && !blocked(x2, c) && rel(x2, c) >= -30 && S.oil[x2] >= 90 && (S.tr[x2] || 0) < 2).sort((a, b2) => oilPrice(a, c) - oilPrice(b2, c))[0];
+        S.mon[c] = m02;
+        if (x !== void 0) return { n: "50 varil petrol (" + C[x].n + ")", c: Math.round(50 * oilPrice(x, c)) + 2, f: () => !trade(x, c, 50) };
+      }
       if (b.net < b.inc * 0.12) return { n: "Ordu masrafı sınırda, bekliyor", c: Math.round(b.inc * 0.8), w: 1 };
-      const F = [...front()].filter(([r2]) => canBuy(r2, 0, 1) !== void 0 && !occ(r2) && !S.bt[r2] && !(S.nk[r2] > S.turn) && prodLeft(r2) > 0).sort((a, b2) => a[1].lv - b2[1].lv || b2[1].need - a[1].need);
-      if (!F.length || F[0][1].lv === 2) return null;
-      const r = F[0][0], i = [4, 3, 0].find((i2) => unlocked(c, i2) && S.st[c] >= UN[i2].st && S.mp[c] >= UN[i2].mp && (i2 === 0 || b.onet > UN[i2].oil && all(r)[0] >= 3));
+      {
+        const i2 = unlocked(c, 4) ? 4 : 3, m02 = S.mon[c];
+        S.mon[c] = 1e6;
+        const t = (foes(c).length || power(c) < Math.max(0, ...neighC(c).map(power)) * 0.65) && S.st[c] >= UN[i2].st + 50 && b.onet > UN[i2].oil ? regs(c).find((r2) => S.B[r2][2] && !canBuy(r2, i2, 1)) : void 0;
+        S.mon[c] = m02;
+        if (t !== void 0) return { n: UN[i2].n + " (" + R[t].n + ")", c: uc(c, i2), f: () => buy(t, i2, 1) };
+      }
+      const FR = front(), W = foes(c), hot = (r2) => W.length ? R[r2].adj.reduce((a, y) => a + (atWar(S.own[y], c) ? 2 : 0) + (S.own[y] === c && S.bt[y] ? 3 : 0), 0) : 0, mn = Math.max(0, ...neighC(c).filter((x) => !ally(x, c)).map(power)), low = power(c) < mn * 0.65, F = regs(c).filter((r2) => !occ(r2) && !S.bt[r2] && !(S.nk[r2] > S.turn) && prodLeft(r2) > 0).map((r2) => {
+        const q = FR.get(r2) || { lv: 2, need: 0 };
+        return { r: r2, h: hot(r2), lv: q.lv, g: gs(all(r2)), f: FR.has(r2) };
+      }).filter((z) => z.h || z.lv < 2 || low && z.f).sort((a, b2) => b2.h - a.h || a.lv - b2.lv || a.g - b2.g);
+      if (!F.length) return null;
+      const r = F[0].r, m0 = S.mon[c], okb = (i2) => {
+        S.mon[c] = 1e6;
+        const w = canBuy(r, i2, 1);
+        S.mon[c] = m0;
+        return !w;
+      }, i = [4, 3, 0].find((i2) => okb(i2) && unlocked(c, i2) && S.st[c] >= UN[i2].st && S.mp[c] >= UN[i2].mp && (i2 === 0 || b.onet > UN[i2].oil && all(r)[0] >= 3));
       if (i === void 0) return { n: "İnsan gücü bekleniyor", c: Math.round(b.inc * 0.8), w: 1 };
       return { n: UN[i].n + " (" + R[r].n + ")", c: uc(c, i), f: () => buy(r, i, 1) };
     }
     return null;
   }
+  function fundsBack(q) {
+    let g2 = 0;
+    for (let k = 4; k >= 0; k--) {
+      const x = Math.min(S.bk[k], q === void 0 ? S.bk[k] : Math.ceil(q - g2));
+      if (x > 0) {
+        S.bk[k] -= x;
+        S.mon[S.me] += x;
+        g2 += x;
+      }
+    }
+    return g2;
+  }
+  const WARB = [0, 10, 0, 10, 60];
+  function warBudget(on) {
+    if (on) {
+      S.bpo = S.bp.slice();
+      S.bp = WARB.slice();
+      fundsBack();
+    } else if (S.bpo) {
+      S.bp = S.bpo;
+      S.bpo = null;
+    }
+  }
+  const cashEnd = () => S.mon[S.me] + budget(S.me).net + sum(S.bk);
   function autoBudget() {
     const c = S.me;
+    if (alive(c) && !foes(c).length && S.bpo) {
+      S.bp = S.bpo;
+      S.bpo = null;
+      news("deal", "Barış bütçesine dönüldü", "Savaş bitti, otomatik bütçe eski yüzdelerine döndü.", [c], 0);
+    }
     S.bl = [];
     S.wf = 0;
     if (!alive(c) || S.auto) return;
@@ -1970,13 +2032,22 @@
         cnt[q.n] = (cnt[q.n] || 0) + 1;
         q = butNext(k);
       }
-      const cap = q ? q.c * (q.w ? 1.5 : 1) : 0;
-      if (S.bk[k] > cap && (!q || q.w)) {
+      const cap = q ? q.c * (q.w ? 1.5 : 1) + (k === 4 ? b.inc * 0.6 : 0) : 0;
+      if (S.bk[k] > cap) {
         S.mon[c] += Math.floor(S.bk[k] - cap);
         S.bk[k] = Math.floor(cap);
       }
     }
-    for (const n in cnt) S.bl.push(n + (cnt[n] > 1 ? " × " + cnt[n] : ""));
+    const gr = {};
+    for (const n in cnt) {
+      const z = n.match(/^(.*) \((.*)\)$/);
+      if (z && !/petrol/.test(n) && !BD.some((b2) => b2.n === z[1])) {
+        const g2 = gr[z[1]] = gr[z[1]] || [0, []];
+        g2[0] += cnt[n];
+        g2[1].push(z[2]);
+      } else S.bl.push(n + (cnt[n] > 1 ? " × " + cnt[n] : ""));
+    }
+    for (const n in gr) S.bl.unshift(gr[n][0] + " " + n + " (" + gr[n][1].slice(0, 2).join(", ") + (gr[n][1].length > 2 ? " ve " + (gr[n][1].length - 2) + " yer" : "") + ")");
   }
   function startRound() {
     S.turn++;
@@ -2031,7 +2102,13 @@
       S.oil[c] = Math.min(2e3, S.oil[c] + b.onet);
       S.dry[c] = S.oil[c] < 0 ? 1 : 0;
       if (S.oil[c] < 0) S.oil[c] = 0;
-      if (S.mon[c] < 0) {
+      if (S.mon[c] < 0 && c === S.me) fundsBack(-S.mon[c]);
+      if (S.mon[c] >= 0) S.late[c] = 0;
+      else if (++S.late[c] < 2) {
+        S.mon[c] = 0;
+        addSup(c, -1);
+        if (c === S.me) news("crowd", "Maaşlar gecikti", "Kasa bu ay yetmedi. Gelecek ay da ödenmezse askerler dağılmaya başlar. Vergiyi artır, para bas ya da masrafı kıs.", [c], 2);
+      } else {
         S.mon[c] = 0;
         let w = -1, m = 0;
         for (const r of regs(c)) if (sum(S.U[r]) > m) {
@@ -2040,7 +2117,7 @@
         }
         if (w >= 0 && m > 1) {
           const i = S.U[w].indexOf(Math.max(...S.U[w]));
-          S.U[w][i] -= Math.max(1, Math.round(S.U[w][i] * 0.15));
+          S.U[w][i] -= Math.max(1, Math.round(S.U[w][i] * 0.12));
           if (c === S.me) news("crowd", "Maaşlar ödenmedi, askerler dağılıyor", R[w].n + " garnizonunda birlikler cepheyi terk etti. Ordu masrafı gelirini aşıyor.", [c], 2);
         }
       }
@@ -2272,7 +2349,7 @@
   }
   function newGame(me, diff, target, seed) {
     const f = () => Array(K).fill(0), z = () => R.map(Z);
-    S = { v: 3, nf: Array(K).fill(1), bp: [0, 0, 0, 0, 0], bk: [0, 0, 0, 0, 0], bx: 1, bl: [], wf: 0, firms: [], ct: [], gm: Array(K).fill(1), mk: { x: f(), i: f(), fx: f(), fh: f(), sat: f().fill(1) }, sn: {}, ta: {}, inf: f(), pat: Array(K).fill(-1), pm: f(), lastInc: eco0.slice(), nr: C.map((_, c) => start0(c)), tr0: f(), tax: Array(K).fill(1), sup: Array(K).fill(70), cas: f(), mp: f(), st: f(), supL: [], bt: {}, leg: R.map((r) => r.c), w: Array(N).fill(0), mh: Array(N).fill(40), nk: {}, me, diff, target, rs: seed || Date.now() & 2147483647, turn: 1, own: R.map((r) => r.c), home: R.map((r) => r.c), U: z(), D: z(), Q: z(), B: R.map((r) => [0, 0, r.t.includes("B") ? 1 : 0, 0]), inc: [], oilb: [], mon: f(), oil: f(), thr: f(), lv: f(), cq: f(), dry: f(), tech: C.map(() => []), res: C.map(() => null), ag: [], rel: Array(K * K).fill(0), W: {}, T: {}, coal: {}, pc: {}, ic: {}, tr: {}, gf: {}, ask: [], ord: [], xo: [], A: {}, dp: [], bm: {}, rp: [], log: [], sid: 0, sp: {}, news: [], hist: [], ev: [], over: "" };
+    S = { v: 3, late: Array(K).fill(0), bpo: null, nf: Array(K).fill(1), bp: [0, 0, 0, 0, 0], bk: [0, 0, 0, 0, 0], bx: 1, bl: [], wf: 0, firms: [], ct: [], gm: Array(K).fill(1), mk: { x: f(), i: f(), fx: f(), fh: f(), sat: f().fill(1) }, sn: {}, ta: {}, inf: f(), pat: Array(K).fill(-1), pm: f(), lastInc: eco0.slice(), nr: C.map((_, c) => start0(c)), tr0: f(), tax: Array(K).fill(1), sup: Array(K).fill(70), cas: f(), mp: f(), st: f(), supL: [], bt: {}, leg: R.map((r) => r.c), w: Array(N).fill(0), mh: Array(N).fill(40), nk: {}, me, diff, target, rs: seed || Date.now() & 2147483647, turn: 1, own: R.map((r) => r.c), home: R.map((r) => r.c), U: z(), D: z(), Q: z(), B: R.map((r) => [0, 0, r.t.includes("B") ? 1 : 0, 0]), inc: [], oilb: [], mon: f(), oil: f(), thr: f(), lv: f(), cq: f(), dry: f(), tech: C.map(() => []), res: C.map(() => null), ag: [], rel: Array(K * K).fill(0), W: {}, T: {}, coal: {}, pc: {}, ic: {}, tr: {}, gf: {}, ask: [], ord: [], xo: [], A: {}, dp: [], bm: {}, rp: [], log: [], sid: 0, sp: {}, news: [], hist: [], ev: [], over: "" };
     for (let c = 0; c < K; c++) {
       const my = regs(c), e = C[c].e, ti = eco0[c] * (1 - TRS / (1 + TRS));
       const o = R.map((r, i) => i).filter((i) => R[i].c === c && R[i].t.includes("O"));
@@ -2331,6 +2408,7 @@
       for (const f of s.firms) f.n = O[f.n] || f.n;
     }
     if (!s.ct) s.ct = [];
+    if (!s.late) s.late = Array(K).fill(0);
     if (!s.nf) Object.assign(s, { nf: Array(K).fill(1), bp: [0, 0, 0, 0, 0], bk: [0, 0, 0, 0, 0], bx: 1, bl: [], wf: 0 });
     if (!s.gm) s.gm = Array(K).fill(1);
     const n0 = !s.firms;
@@ -2350,7 +2428,7 @@
       histStep();
     }
     if (old) S.tr0 = tiers();
-  }, TAX, BUT, butNext, addSup, setBut: (a, x) => {
+  }, TAX, fundsBack, warBudget, cashEnd, BUT, butNext, addSup, setBut: (a, x) => {
     S.bp = a.slice();
     if (x !== void 0) S.bx = x;
   }, SEC, mkt, firmsOf, foundFirm, fcost, rdCost, rdP, rnd2, priceWar, buyPrice, buyWill, buyFirm, popC, defQ, setGm: (c, g2) => {
