@@ -1,0 +1,51 @@
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0d2433;color:#fffaf0;font:17px/1.45 "Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#ust{pointer-events:none}
+button,input{font:inherit;color:inherit}
+h1,h2,#ayet p,#yer{font-family:"Iowan Old Style",Palatino,"Book Antiqua",Georgia,serif;font-weight:500}
+#yer{background:#0b223094;border-radius:26px;padding:3px 20px 5px;position:fixed;top:max(18px,env(safe-area-inset-top));left:24px;font-size:clamp(22px,2.6vw,34px);text-shadow:0 2px 14px #0009;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#yer.a{opacity:1}
+#dugme{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;display:flex;gap:8px}
+#dugme button{background:#0b2230a8;border:0;border-radius:22px;padding:0 16px;height:44px;font-size:15px}
+#alt{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:flex-end;padding:0 max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#alt.gizli{transform:translateY(60%);opacity:0}
+#kerem{height:min(40vh,38vw);margin-bottom:calc(-1*max(16px,env(safe-area-inset-bottom)));flex:none;transform-origin:50% 100%;animation:nefes 3.6s ease-in-out infinite;filter:drop-shadow(0 6px 16px #0007)}
+#kerem.zip{animation:zip .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes nefes{50%{transform:scale(1.012,1.02)}}@keyframes zip{0%{transform:translateY(16px) scale(1.04,.94)}60%{transform:translateY(-10px) scale(.98,1.04)}}
+#panel{flex:1;min-width:0;max-width:900px;pointer-events:auto}
+#balon{position:relative;background:#fffaf0f2;color:#173041;border-radius:22px 22px 22px 6px;padding:12px 44px 14px 20px;font-size:clamp(17px,1.75vw,21px);min-height:76px;box-shadow:0 8px 30px #0005}
+#balon b{color:#0c7f82;font-size:15px}
+#ileri{position:absolute;right:18px;bottom:16px;width:12px;height:12px;border-right:3px solid #0c7f82;border-bottom:3px solid #0c7f82;transform:rotate(-45deg);animation:ok 1s infinite}@keyframes ok{50%{translate:5px 0}}
+#yollar{display:flex;flex-wrap:wrap;gap:9px;margin-top:11px;min-height:48px}
+#yollar button{min-height:48px;padding:8px 20px;border:1.5px solid #ffe9b8;border-radius:26px;background:#0b3140d9;text-align:left;font-size:clamp(16px,1.6vw,19px);animation:gel .5s both cubic-bezier(.2,1.3,.4,1)}
+#yollar button.yeni{background:#ffdf94;color:#2b2410;border-color:#fff3d0}
+#yollar button.soh{background:#0c7f82e6;border-color:#a8efe6}
+#yollar button.fazla{border-style:dashed}
+#yollar button:active{transform:scale(.95)}
+#yollar .renk{width:52px;padding:0;border-radius:50%;border:3px solid #fff}
+@keyframes gel{from{opacity:0;transform:translateY(18px) scale(.9)}}
+#form{display:flex;gap:8px;margin-top:11px}#form input{flex:1;min-width:0;height:48px;border:0;border-radius:24px;padding:0 20px;background:#fffaf0;color:#173041;font-size:17px;-webkit-user-select:text;user-select:text}
+#form button{height:48px;border:0;border-radius:24px;padding:0 24px;background:#ffdf94;color:#2b2410}
+#ayet{position:fixed;inset:0 0 34% 0;display:grid;place-content:center;justify-items:center;text-align:center;padding:60px 9%;pointer-events:none;animation:bel 2s both}
+#ayet::before{content:"";position:absolute;inset:0 4%;background:radial-gradient(closest-side,#0a1c2ac4,#0a1c2a80 55%,#0a1c2a00);z-index:-1}.aydin #ayet::before{display:none}
+#ayet p{font-size:clamp(24px,3.4vw,42px);line-height:1.35;text-shadow:0 2px 22px #000c,0 0 6px #0008;max-width:24em;text-wrap:balance}#ayet small{margin-top:14px;font-size:16px;color:#ffe9b8;text-shadow:0 1px 8px #000}
+.aydin #ayet p{color:#4a3510;text-shadow:0 0 18px #fff}.aydin #ayet small{color:#7a5a1c;text-shadow:none}
+@keyframes bel{from{opacity:0;transform:translateY(14px)}}
+#defter{position:fixed;inset:0;background:#0d2836f7;overflow-y:auto;touch-action:pan-y;padding:0 24px 40px;-webkit-overflow-scrolling:touch}
+#defter header{position:sticky;top:0;display:flex;align-items:center;gap:16px;padding:max(16px,env(safe-area-inset-top)) 0 12px;background:#0d2836}#defter h2{font-size:30px}#sayi{flex:1;color:#ffe9b8}
+#defter header button{height:44px;border:0;border-radius:22px;padding:0 20px;background:#ffdf94;color:#2b2410}
+#izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+#izgara button{border:0;background:none;padding:0;text-align:left;font-size:14px;line-height:1.25}
+#izgara i{display:block;aspect-ratio:1;border-radius:14px;background:#17404f url(img/kucuk.jpg) 0 0/800% 800%;margin-bottom:5px}
+#izgara .yok{color:#7fa3ae}#izgara .yok i{background:#17404f;display:grid;place-items:center;font:italic 40px Georgia,serif}#izgara .yok i::before{content:"?"}
+#cevaplar{margin-top:26px;max-width:60ch}#cevaplar p{margin:12px 0}#cevaplar small{display:block;color:#ffe9b8;font-size:14px}
+#kapak{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:24px;background:radial-gradient(circle at 50% 40%,#0d283600,#0d2836c0);transition:opacity 1.2s}
+#kapak h1{font-size:clamp(44px,8vw,92px);line-height:1.05;text-shadow:0 4px 34px #000a}#kapak p{font-size:clamp(19px,2.4vw,27px);text-shadow:0 2px 12px #000c}
+#kapak button{height:60px;border:0;border-radius:30px;padding:0 44px;background:#ffdf94;color:#2b2410;font-size:21px}#kapak button:disabled{background:#0b3140d9;color:#fff}
+#kapak small{max-width:36em;font-size:15px;text-shadow:0 1px 8px #000}
+#kapak.git{opacity:0;pointer-events:none}
+.izle #alt,.izle #yer,.izle #ayet{opacity:0!important;pointer-events:none}.izle #panel{pointer-events:none}.izle #dugme button:not(#bIzle){display:none}
+@media(orientation:portrait){#alt{flex-direction:column;align-items:stretch;padding-left:16px}#kerem{height:27vh;align-self:flex-start;margin:0 0 -10px 8px}#panel{flex:none;max-width:none}#yer{top:calc(max(14px,env(safe-area-inset-top)) + 52px)}}
+@media(max-height:480px){#kerem{height:52vh}#balon{min-height:56px;padding-block:7px 9px}#yollar button{min-height:44px;padding-block:4px}}
+@media(prefers-reduced-motion:reduce){#kerem{animation:none}}
