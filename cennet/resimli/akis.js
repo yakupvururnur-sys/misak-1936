@@ -148,5 +148,5 @@ $('sifirla').onclick = e => { const b = e.target; if (b.className) return kilit 
   const ac = () => { Ses.kur(); egimAc(); $('kapak').classList.add('git'); setTimeout(() => $('kapak').hidden = true, 1300); $('dugme').hidden = false; };
   c.onclick = () => { if (!c.dataset.emin) { c.dataset.emin = 1; c.textContent = 'Emin misin? Her şey silinir'; return; } ac(); sifirla(); };
   b.onclick = async () => { ac(); if (!dv) return git('nehir', M.w / 2, M.h * .55); sahne = ilk; no++; Ses.ortam(ilk.ses, ilk.kip || 'huzur'); keremKoy({mod: 'sag'}); const n = no; await soyle([['s', 'Geri geldin! Gördüklerimizi geçtik, sırada hep yenisi var.']]); if (n === no) secim(ilk); };
-})().catch(() => { $('basla').textContent = 'Açılamadı. Sayfayı yenile.'; });
+})().catch(e => acilisHatasi(e?.message || 'resimler yüklenemedi'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sonT = 0; }); requestAnimationFrame(kare);
