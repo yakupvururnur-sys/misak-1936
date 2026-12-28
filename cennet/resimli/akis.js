@@ -8,12 +8,14 @@ const gezilen = () => Object.keys(DURUM.gez).filter(k => S[k]).length, TOPLAM = 
 
 // ---- Kerem: her sahnede başka bir yerde ----
 const KIM = {s: 'selam', h: 'hayret', g: 'gulme', d: 'duygu', i: 'isaret', b: 'seyir'}, POZ = ['arka', 'otur', 'arkaotur', 'uc', 'yuz', 'yat', 'zipla', 'kay', 'isaret', 'yuru1', 'yuru2', 'yuru3', 'yuru4'], kr = {};
-for (const k in KIM) kr[k] = `img/kerem-${KIM[k]}.webp`; for (const p of POZ) kr[p] = `img/govde-${p}.webp`; for (const k in kr) new Image().src = kr[k];
+for (const k in KIM) kr[k] = `img/kerem-${KIM[k]}.webp`; for (const p of POZ) kr[p] = `img/govde-${p}.webp`; for (const k in KIM) new Image().src = kr[k];
+// Tam boy çizimler yüklendiyse Kerem sahnenin içinde dolaşır; yoksa kenarlardan görünür
+let govdeVar = false, sonMod = ''; Promise.all(POZ.map(p => yukle(kr[p]))).then(() => govdeVar = true, () => 0);
 const KE = $('kerem'), BE = $('balon'); let K = {mod: 'yok'}, yuzu = 's', kx = 0, ky = 0, zip = 0;
 function kaynak(p) { const y = kr[p]; if (KE.getAttribute('src') !== y) KE.src = y; }
 function keremKoy(k) { K = {yon: 1, a: 0, ...k}; KE.hidden = K.mod === 'yok'; KE.classList.toggle('gor', K.mod !== 'yok'); }
 const keremGit = () => KE.classList.remove('gor');
-function keremDur(s) { const [mod, u, v, b, poz] = s.kr; keremKoy({mod, u, v, b, poz}); }
+function keremDur(s) { let [mod, u, v, b, poz] = s.kr; if (mod === 'govde' && !govdeVar) mod = sec(['sol', 'sag', 'tepe', 'kenarSag', 'kenarSol', 'orta'].filter(m => m !== sonMod)); sonMod = mod; keremKoy({mod, u, v, b, poz}); }
 adimlar.push(dt => { // Kerem'i ve balonunu her karede yerleştir
   if (K.mod === 'yok' || KE.hidden) { if (BE.classList.contains('gor')) balonYer(M.w / 2, M.h * .7, 0); return; }
   const w = M.w, h = M.h, dik = h > w, B = Math.min(h * (dik ? .27 : .44), w * .42), T = M.T; zip = Math.max(0, zip - dt * 2.6); const zp = Math.sin(zip * Math.PI) * 16, nef = 1 + .012 * Math.sin(T * 1.7); K.a = Math.min(1, K.a + dt * 2.2); const e = 1 - Math.pow(1 - K.a, 3), gz = KE.classList.contains('gor') ? 1 - e : 1;
@@ -81,7 +83,7 @@ function dilekler(s, en = 3) {
 function secim(s, zorla) {
   const L0 = zorla || dilekler(s, s.sakin ? 1 : 3); if (!L0.length) return hepsi();
   const VAR = [[.35, .36], [.66, .34], [.42, .6], [.7, .6]]; const L = L0.map(([k, m], i) => { const [u, v] = s.n[i] || VAR[i % 4]; return {k, m, u, v}; });
-  const uygun = b => L.length > 1 || ['asili', 'basili', 'cizgi', 'tasi'].includes(b); const aday = zorla ? ['cark'] : s.b.filter(b => uygun(b) && !sonBicim.includes(b)); const ad = aday[0] || sec(Object.keys(Bicim).filter(b => uygun(b) && !sonBicim.includes(b) && b !== 'yuru'));
+  const uygun = b => (b !== 'yuru' || govdeVar) && L.length > 1 || ['asili', 'basili', 'cizgi', 'tasi'].includes(b); const aday = zorla ? ['cark'] : s.b.filter(b => uygun(b) && !sonBicim.includes(b)); const ad = aday[0] || sec(Object.keys(Bicim).filter(b => uygun(b) && !sonBicim.includes(b) && b !== 'yuru'));
   bicimKur(ad, L); for (const o of L) resimAl(S[o.k].r).catch(() => 0);
   const n = no, i = DURUM.ip[ad] || 0, ipucu = Bicim[ad].ip[i]; DURUM.ip[ad] = i + 1; kaydet();
   if (ad === 'yuru') balonSus(); else if (ipucu && !s.saygi) { soyle([['i', ipucu]]).then(() => { if (n === no && K.mod !== 'govde') keremGit(); }); } else { balonSus(); if (K.mod !== 'govde') keremGit(); }
