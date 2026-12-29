@@ -154,11 +154,12 @@ void main(){
  float F=.02+.98*pow(1.-nv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5)); // pürüzlü su için Fresnel
  float tepe=smoothstep(.18,.80,ham.z);
  vec4 en=texture(En,uv);vec3 sv=S-P;float sd=length(sv);vec3 sl=sv/sd;
- float golge=mix(.42,1.,smoothstep(.0,.9,en.x)),gor=mix(mix(.15,1.,smoothstep(.0,.6,en.y)),1.,smoothstep(.62,.28,sd)),ao=mix(.35,1.,en.z);
+ float golge=mix(.86,1.,smoothstep(.0,.9,en.x)),gor=mix(mix(.15,1.,smoothstep(.0,.6,en.y)),1.,smoothstep(.62,.28,sd)),ao=mix(.86,1.,en.z);
  // --- suyun içi: kırılan bakış ışını boyunca saçılan ve soğurulan ışık
  vec3 T=refract(-V,nn,.752);const vec3 SOG=vec3(3.0,5.2,6.4);
  float ince2=smoothstep(-.02,.28,P.y)*tepe;
- vec3 ic=mix(vec3(.0075,.0270,.0285),vec3(.0160,.0760,.0720),tepe*tepe)*(.55+.45*ao);
+ // derinlik karartmayla değil renkle verilir: dipte mavi-yeşil, sırtta açık turkuaz
+ vec3 ic=mix(vec3(.0095,.0600,.0690),vec3(.0240,.1180,.1060),tepe)*(.55+.45*ao);
  ic+=vec3(.016,.078,.073)*pow(max(dot(nn,L),0.),1.6)*(.42+.9*tepe)*golge;
  ic+=vec3(.008,.105,.080)*pow(max(dot(T,L)*.5+.5,0.),2.)*ince2*(.3+.7*golge);
  float b=dot(T,sv),d2=max(sd*sd-b*b,0.),uz=1.4,dk=b*b-(sd*sd-R*R);bool vur=dk>0.&&b>0.&&sd>R;
