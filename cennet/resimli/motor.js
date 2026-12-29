@@ -8,7 +8,7 @@ const FS = `precision highp float;
 uniform sampler2D A,B,D,E;uniform vec4 KA,KB;uniform vec2 R,C,S,O;uniform float T,P,Z,BY,SI,DA,DB,DL,CN,GO;uniform vec3 TN;uniform vec4 TH[3];
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
-vec2 hc(vec2 u,vec2 k){return (k+clamp(u,.012,.988))/8.;}
+vec2 hc(vec2 u,vec2 k){return (k+clamp(u,.012,.988))/${IZGARA}.;}
 float dr(vec2 u,vec2 k){return texture2D(D,hc(u,k)).r;}
 vec3 al(sampler2D X,vec2 q,vec4 K,float z,float dal,float dol,float cn){
  vec2 u=.5+q/(Z*K.w*z)+C,v=u;float d=.5;
@@ -64,7 +64,7 @@ const resimAl = n => resim[n] || (resim[n] = yukle('img/' + n + '.webp').catch(e
 async function dokuAl(n) { if (doku.has(n)) { const t = doku.get(n); doku.delete(n); doku.set(n, t); return t; } const i = await resimAl(n), t = dokuYap(i, 3); doku.set(n, t); for (const [k, v] of doku) { if (doku.size <= 5) break; if (k !== n && M.a?.n !== k && M.b?.n !== k) { gl.deleteTexture(v); doku.delete(k); } } const L = Object.keys(resim); if (L.length > 14) for (const k of L.slice(0, L.length - 14)) if (k !== n) delete resim[k]; return t; }
 async function sahneGoster(s, ox, oy) {
   const n = s.r, t = await dokuAl(n), i = SIRA.indexOf(n);
-  M.a = M.b; M.b = {n, t, k: [i % 8, i >> 3, s.su ?? 2, s.yak || 1], d: s.dalga || 0}; M.cn = s.canli || 0; M.go = s.golge ?? (s.kip === 'gece' ? 0 : 1); M.dl = 0; if (!M.a) M.a = M.b;
+  M.a = M.b; M.b = {n, t, k: [i % IZGARA, i / IZGARA | 0, s.su ?? 2, s.yak || 1], d: s.dalga || 0}; M.cn = s.canli || 0; M.go = s.golge ?? (s.kip === 'gece' ? 0 : 1); M.dl = 0; if (!M.a) M.a = M.b;
   M.p = M.a === M.b ? 1 : 0; M.ox = ox ?? M.w / 2; M.oy = oy ?? M.h * .45; M.hx = 0; M.hy = s.hy || 0; M.tonH = s.ton || [1, 1, 1]; M.beyazH = s.beyaz || 0; M.sisH = s.sis || 0;
 }
 // Resimdeki bir nokta (0-1) ekranda nerede?

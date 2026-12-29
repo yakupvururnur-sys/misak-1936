@@ -1,7 +1,7 @@
 'use strict';
 // Bütün sesler burada kodla üretilir; ses dosyası yoktur.
 const Ses = (() => {
-  let c, ana, yanki, gur, ort = {}, acik = true, akor = 0, z, kipAd = 'huzur', cik, kusZ;
+  let kisik = 1, c, ana, yanki, gur, ort = {}, acik = true, akor = 0, z, kipAd = 'huzur', cik, kusZ;
   const f = n => 220 * Math.pow(2, n / 12);
   const KIP = { // yarım ton aralıkları: akorlar ve ezgi notaları
     huzur: [[[-7, 0, 5, 9], [-9, -2, 3, 7], [-12, 0, 4, 7], [-5, 2, 7, 11]], [0, 2, 4, 7, 9, 12, 14, 16]],
@@ -56,6 +56,11 @@ const Ses = (() => {
     damla() { if (!c) return; const t = c.currentTime, o = ton(500 + Math.random() * 300, t, .16, .07); if (o) o.frequency.exponentialRampToValueAtTime(1500, t + .1); },
     balina() { if (!c) return; const t = c.currentTime, o = ton(150, t, 3.6, .13, 'sine', 1, .7); if (o) { o.frequency.linearRampToValueAtTime(290, t + 1.5); o.frequency.linearRampToValueAtTime(120, t + 3.4); } },
     nal() { [0, .11, .24].forEach(d => vur(170, .09, .3, d, 2)); },
-    ac(v) { acik = v; if (c) ana.gain.setTargetAtTime(v ? .85 : 0, c.currentTime, .1); }
+    tik(v) { vur(2600, .035, v * 2.2, 0, 6); setTimeout(() => vur(1900, .03, v * 1.3, 0, 6), 250); },
+    adim() { vur(130, .16, .5, 0, 1.2); vur(1500, .1, .035, .02, .6); },
+    gum() { if (!c) return; vur(75, .5, .9, 0, 1); const o = ton(82, c.currentTime, .6, .22); if (o) o.frequency.exponentialRampToValueAtTime(38, c.currentTime + .4); },
+    kapi() { if (!c) return; for (let i = 0; i < 14; i++) vur(90 + Math.random() * 60, .35, .3, i * .22, 3); const o = ton(58, c.currentTime, 3.6, .16, 'sawtooth', 1, .8); if (o) o.frequency.linearRampToValueAtTime(46, c.currentTime + 3.4); },
+    kis(v) { kisik = v; if (c) ana.gain.setTargetAtTime(acik ? .85 * v : 0, c.currentTime, v ? .5 : .35); },
+    ac(v) { acik = v; if (c) ana.gain.setTargetAtTime(v ? .85 * kisik : 0, c.currentTime, .1); }
   };
 })();
