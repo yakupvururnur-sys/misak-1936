@@ -61,9 +61,9 @@ const fsKopuk=BAS+`in vec2 u;out vec4 o;uniform sampler2D Nn,Es,Gu;uniform float
 void main(){vec2 e=vec2(1.2/512.,0);float y=dt>0.?.12:0.;
  vec2 k=mix(texture(Es,u).xy,(texture(Es,u+e).xy+texture(Es,u-e).xy+texture(Es,u+e.yx).xy+texture(Es,u-e.yx).xy)*.25,y);
  vec4 n=textureLod(Nn,u,2.);float g=texture(Gu,u*2.3+t*.01).x;
- float kay=smoothstep(.43,.24,n.w+(g-.5)*.18)*smoothstep(.25,.55,n.z);
- k.x=max(k.x-dt*(.18+.75*k.x),kay);  // taze, yoğun köpük
- k.y=max(k.y-dt*(.06+.22*k.y),kay*.8); // geride kalan dantel
+ float kay=smoothstep(.33,.16,n.w+(g-.5)*.16)*smoothstep(.25,.55,n.z);
+ k.x=max(k.x-dt*(.30+1.1*k.x),kay);  // taze, yoğun köpük
+ k.y=max(k.y-dt*(.12+.40*k.y),kay*.8); // geride kalan dantel
  o=vec4(k,0,1);}`;
 // ışık engelleri: dalgaların birbirine düşürdüğü gölge, güneşi kapatan sırtlar, çukur karanlığı
 const fsEngel=BAS+LS+`in vec2 u;out vec4 o;uniform sampler2D K;uniform vec3 S;
@@ -154,12 +154,12 @@ void main(){
  float F=.02+.98*pow(1.-nv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5)); // pürüzlü su için Fresnel
  float tepe=smoothstep(.18,.80,ham.z);
  vec4 en=texture(En,uv);vec3 sv=S-P;float sd=length(sv);vec3 sl=sv/sd;
- float golge=mix(.25,1.,smoothstep(.0,.9,en.x)),gor=mix(mix(.15,1.,smoothstep(.0,.6,en.y)),1.,smoothstep(.62,.28,sd)),ao=mix(.35,1.,en.z);
+ float golge=mix(.42,1.,smoothstep(.0,.9,en.x)),gor=mix(mix(.15,1.,smoothstep(.0,.6,en.y)),1.,smoothstep(.62,.28,sd)),ao=mix(.35,1.,en.z);
  // --- suyun içi: kırılan bakış ışını boyunca saçılan ve soğurulan ışık
  vec3 T=refract(-V,nn,.752);const vec3 SOG=vec3(3.0,5.2,6.4);
  float ince2=smoothstep(-.02,.28,P.y)*tepe;
- vec3 ic=mix(vec3(.0020,.0120,.0135),vec3(.0075,.046,.043),tepe*tepe)*(.35+.65*ao);
- ic+=vec3(.010,.054,.050)*pow(max(dot(nn,L),0.),1.6)*(.42+.9*tepe)*golge;
+ vec3 ic=mix(vec3(.0075,.0270,.0285),vec3(.0160,.0760,.0720),tepe*tepe)*(.55+.45*ao);
+ ic+=vec3(.016,.078,.073)*pow(max(dot(nn,L),0.),1.6)*(.42+.9*tepe)*golge;
  ic+=vec3(.008,.105,.080)*pow(max(dot(T,L)*.5+.5,0.),2.)*ince2*(.3+.7*golge);
  float b=dot(T,sv),d2=max(sd*sd-b*b,0.),uz=1.4,dk=b*b-(sd*sd-R*R);bool vur=dk>0.&&b>0.&&sd>R;
  if(vur)uz=max(b-sqrt(dk),0.);
@@ -184,13 +184,13 @@ void main(){
  float tane=texture(Gu,uv*47.).x*.5+texture(Gu,uv.yx*131.).y*.5;tane=smoothstep(.22,.78,tane);
  float dantel=smoothstep(.24,.0,ag*.62+ag2*.38+.10-kp.y*.30)*smoothstep(.04,.40,kp.y);
  float yogun=smoothstep(.42,1.05,kp.x*.92+(tane-.5)*.62+(.5-ag2)*.42);
- float kor=clamp(dantel*(.12+.34*tane)+yogun*.70,0.,.74);
+ float kor=clamp(dantel*(.06+.20*tane)+yogun*.52,0.,.56);
  vec3 kisik=vec3(.58,.65,.65)*(.16+.84*max(dot(nn,L),0.)*golge)*(.45+.55*ao)*(.7+.6*tane)+vec3(1.,.17,.02)*gor*.10*(.3+max(dot(nn,sl),0.))/(.07+sd*sd);
  c=mix(c,kisik,kor);
  // uzaktan seçilen tek tük pırıltı; yakında yerini gerçek parlamaya bırakır
  float kume=smoothstep(.50,.66,texture(Gu,uv*1.7+vec2(.013,.007)*t).y);
  float yon=max(smoothstep(.80,.97,dot(iri,h1)),smoothstep(.86,.98,dot(iri,h2)));
- float kap=.085*kume*yon*smoothstep(.38,.62,ham.z)+.04*sirt;
+ float kap=.085*kume*yon*smoothstep(.38,.62,ham.z)+.02*sirt;
  c+=vec3(1.,.97,.93)*parilti(uv*88.,kap*.6,V)*1.5*(.3+.7*golge)*step(0.,ters)*smoothstep(2.3,3.7,distance(G,P));
  float kn=min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y));
  c+=vec3(.010,.032,.031)*smoothstep(.004,.0,kn)*(1.-E*.6);
