@@ -57,21 +57,6 @@ const vsGolge=BAS+vsAg+LS+`out vec2 uv;void main(){float e;vec3 p=kose(uv,e);vec
 const fsGolge=BAS+LS+`in vec2 uv;out vec4 o;uniform sampler2D Nn;void main(){vec2 a=textureLod(Nn,uv,4.6).xy;
  vec3 nn=vec3(a.x,sqrt(max(0.,1.-dot(a,a))),a.y);float c=abs(dot(nn,L));o=vec4(smoothstep(.47,.34,c),smoothstep(.0,.03,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y))),0,1);}`;
 
-// gökyüzü kubbesi: bir kez çizilir, su bunu yansıtır
-const fsGok=BAS+`in vec2 u;out vec4 o;
-vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
-float gur(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i).x,h2(i+vec2(1,0)).x,f.x),mix(h2(i+vec2(0,1)).x,h2(i+1.).x,f.x),f.y);}
-float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*gur(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;a*=.5;}return s;}
-float top(vec2 p){vec2 i=floor(p),f=fract(p);float m=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y);
- vec2 r=g+h2(i+g)-f;float R=.55+.5*h2(i+g+9.).y;m=max(m,sqrt(max(0.,1.-dot(r,r)/(R*R)))*R);}return m;}
-float yuk(vec2 p){p+=.10*vec2(fbm(p*2.),fbm(p*2.+9.));float s=0.,a=.55,k=3.2;for(int i=0;i<5;i++){s+=a*top(p*k+float(i)*5.3);a*=.44;k*=2.1;}
- return s*(.45+.9*smoothstep(.28,.62,fbm(p*2.1+1.7)));}
-void main(){vec2 p=u*2.-1.;float d=yuk(p);vec2 l=normalize(vec2(-.7,.6));float g=0.;
- for(int i=1;i<=6;i++)g+=max(0.,yuk(p+l*float(i)*.020)-d-.010*float(i));
- float isik=exp(-g*3.4);float yog=smoothstep(.36,.80,d);
- float kenar=clamp((d-yuk(p+l*.012))*7.+.45,0.,1.);
- o=vec4(isik*(.45+.55*kenar),yog,d,1);}`;
-
 const ORTAK=`uniform vec3 G,S;uniform float t,R;uniform vec2 odak;
 float coc(vec3 p){float d=distance(p,G);float k=(d-odak.x)/d*odak.y;return clamp(sign(k)*max(abs(k)-.10,0.),-1.,1.);}
 const vec3 TUR=vec3(1.,.20,.02);`;
@@ -95,9 +80,7 @@ void main(){vec3 d=normalize(B*vec3((u*2.-1.)*F,-1.));
  o=vec4(c,s>50.?1.:coc(p));}`;
 
 const vsSu=BAS+vsAg+`uniform mat4 V;out vec3 P;out vec2 uv;out float E;void main(){P=kose(uv,E);gl_Position=V*vec4(P,1);}`;
-const fsSu=BAS+LS+ORTAK+KABAR+`
-vec3 duz(vec2 p){vec2 e=vec2(.03,0);return normalize(cross(kabar(p+e.yx,t)-kabar(p-e.yx,t),kabar(p+e,t)-kabar(p-e,t)));}
-in vec3 P;in vec2 uv;in float E;out vec4 o;uniform sampler2D Nn,Gk,Gu;
+const fsSu=BAS+LS+ORTAK+`in vec3 P;in vec2 uv;in float E;out vec4 o;uniform sampler2D Nn,Gu;
 vec3 ac(vec2 a){return normalize(vec3(a.x,sqrt(max(.0025,1.-dot(a,a))),a.y));}
 vec3 h3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
 float parilti(vec2 q,float kap,vec3 r){ // iri, yuvarlak, göz kırpan ışık taneleri
@@ -111,7 +94,7 @@ void main(){
  vec3 nn=normalize(mix(iri,ince,1.3));float ters=1.;
  if(dot(iri,V)<0.&&!gl_FrontFacing){ters=-1.;nn=-nn;iri=-iri;}
  float nv=max(dot(nn,V),0.),fr=.02+.98*pow(1.-nv,4.);
- vec3 r=reflect(-V,nn),ry=reflect(-V,normalize(mix(duz(uv*2.-1.),ince,.05)));
+ vec3 r=reflect(-V,nn),ry=reflect(-V,normalize(mix(iri,ince,.5)));
  float tepe=smoothstep(.18,.80,ham.z);
  // suyun kendi rengi: derinde neredeyse siyah, sırtlarda zümrüt
  vec3 c=mix(vec3(.0025,.0095,.011),vec3(.010,.050,.048),tepe*tepe);
@@ -120,14 +103,8 @@ void main(){
  c+=vec3(.010,.036,.036)*max(dot(nn,L),0.)*(.3+tepe);
  // ufka yakın yansıma: stüdyonun soluk mercanı
  c+=vec3(.42,.235,.205)*fr*smoothstep(-.35,.35,r.y)*.6;
- // gökyüzü: yamaç sana döndükçe bulutlar açılır
- float yk=ry.y;vec2 bk=normalize(G.xz+1e-4),kp=P.xz;float se=normalize(G).y,dk=dot(kp,bk);kp+=bk*(dk*se-P.y*sqrt(1.-se*se)-dk);vec2 kb=kp*.47+ry.xz*.10;float ac0=.02*t;kb=mat2(cos(ac0),sin(ac0),-sin(ac0),cos(ac0))*kb;
- vec4 gk=texture(Gk,kb+.5);
- float acik=smoothstep(.78,.93,yk+.34*(gk.z-.66))*step(0.,ters)*mix(.08,1.,smoothstep(.55,-.35,dot(P.xz,normalize(G.xz+1e-4))));
- vec3 hava=vec3(.008,.066,.066);
- vec3 bulut=mix(vec3(.008,.070,.085),vec3(.155,.46,.64),smoothstep(.12,.92,gk.x)*(.30+.70*gk.y));
- c=mix(c,mix(hava,bulut,gk.y)*(.80+.35*tepe),acik*.93);
- c+=vec3(.003,.022,.022)*smoothstep(.5,.95,yk);
+ // sana dönen yamaçta şekilsiz, yumuşak bir zümrüt ışıma
+ c+=vec3(.004,.034,.033)*smoothstep(.35,1.,ry.y)*(.45+.75*tepe)*step(0.,ters);
  // güneş: sıcak aydınlatma ve kırık yansıma
  vec3 sv=S-P;float sd=length(sv);vec3 sl=sv/sd;
  c+=TUR*vec3(1.,.42,1.)*(.020*(.25+max(dot(nn,sl),0.)*1.6)/(.03+sd*sd))*.55;
@@ -204,7 +181,7 @@ const at=(h)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,h?h.b:null);gl.viewport(0,0,h?h
 const ucgen=()=>gl.drawArrays(gl.TRIANGLES,0,3);
 const mipYap=x=>{gl.bindTexture(gl.TEXTURE_2D,x);gl.generateMipmap(gl.TEXTURE_2D)};
 
-let pK,pN,pG,pZ,pS,pU,pKu,pBu,pSon,hK,hN,hG,gok,gur,M,sayi;
+let pK,pN,pG,pZ,pS,pU,pKu,pBu,pSon,hK,hN,hG,gur,M,sayi;
 let hdr,msaa,isima=[],W=0,H=0,olcek=1;
 function hazirla(){
  gl.bindVertexArray(gl.createVertexArray());
@@ -214,8 +191,6 @@ function hazirla(){
  hK=hedef(N,N,tamF?gl.RGBA32F:gl.RGBA16F,gl.NEAREST);hN=hedef(N,N,gl.RGBA16F,LM);hG=hedef(1024,1024,gl.RGBA8,LM);
  const an=gl.getExtension("EXT_texture_filter_anisotropic");
  if(an){gl.bindTexture(gl.TEXTURE_2D,hN.x);gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8)}
- // kubbe
- const h=hedef(1024,1024,gl.RGBA8,LM,gl.MIRRORED_REPEAT);at(h);gl.disable(gl.DEPTH_TEST);const pq=prog(TAM,fsGok);kur(pq,{});ucgen();mipYap(h.x);gok=h.x;
  // döşenebilir yumuşak gürültü
  const g=256,ver=new Uint8Array(g*g*4);let to=7;const rs=()=>(to=(to*16807)%2147483647)/2147483647;
  for(let k=0;k<4;k++){const a=new Float32Array(g*g);let am=1,tp=0;
@@ -259,15 +234,28 @@ cv.addEventListener("pointermove",e=>{const o=top.get(e.pointerId);if(!o)return;
  if(top.size>1){const[p,q]=[...top.values()],m=Math.hypot(p[0]-q[0],p[1]-q[1]);if(mesafe>0&&m>0)git.z*=mesafe/m;mesafe=m}});
 const birak=e=>{if(!top.delete(e.pointerId))return;mesafe=0;if(top.size)return;
  if(performance.now()-(hiz.t||0)>90)hiz.a=hiz.e=0;
- if(e.type==="pointerup"&&!cokluydu&&yol<=6&&performance.now()-basT<350)dondur()};
+ const ilk=sesAc();
+ if(!ilk&&e.type==="pointerup"&&!cokluydu&&yol<=6&&performance.now()-basT<350)dondur()};
 cv.addEventListener("pointerup",birak);cv.addEventListener("pointercancel",birak);
 cv.addEventListener("wheel",e=>{e.preventDefault();git.z*=Math.exp(Math.max(-80,Math.min(80,e.deltaY))*.0022);gizle()},{passive:false});
 for(const o of["gesturestart","gesturechange"])document.addEventListener(o,e=>e.preventDefault());
 addEventListener("keydown",e=>{const k={ArrowLeft:[-1.4,0],ArrowRight:[1.4,0],ArrowUp:[0,.9],ArrowDown:[0,-.9]}[e.key];
  if(k){hiz.a+=k[0]*.5;hiz.e+=k[1]*.5}else if(e.key===" "){dondur()}else if(e.key==="+"||e.key==="=")git.z*=.88;else if(e.key==="-")git.z/=.88;
- else if(e.key==="Home"||e.key==="0"){const f=Math.round((kam.a-BASLA.a)/(2*Math.PI))*2*Math.PI;donus={a:BASLA.a+f,e:BASLA.e};git.z=1}else return;e.preventDefault();gizle()});
+ else if(e.key==="Home"||e.key==="0"){const f=Math.round((kam.a-BASLA.a)/(2*Math.PI))*2*Math.PI;donus={a:BASLA.a+f,e:BASLA.e};git.z=1}else return;e.preventDefault();gizle();sesAc()});
 let akis=1,akisH=matchMedia("(prefers-reduced-motion: reduce)").matches?0:1;akis=akisH;
 function dondur(){akisH=akisH?0:1;gizle()}
+
+/* ---- ses ---- */
+const dugme=document.getElementById("ses");let ses=null,sesli=true;
+const isaretle=()=>{const a=!!ses&&sesli;dugme.setAttribute("aria-pressed",a);dugme.setAttribute("aria-label",a?"Sesi kapat":"Sesi aç")};
+// ilk dokunuş yalnızca sesi açar (tarayıcı izinsiz ses çaldırmaz); açtıysa true döner
+function sesAc(){
+ if(ses){if(sesli&&ses.ctx.state!=="running"&&!document.hidden)ses.ctx.resume();return false}
+ if(!sesli||!window.DenizSesi)return false;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
+ try{if(navigator.audioSession)navigator.audioSession.type="playback";const x=new C();x.resume();ses=DenizSesi.kur(x,kabar)}catch(e){console.error(e);sesli=false;return false}
+ isaretle();ipucu.textContent="Bir daha dokununca dalga donar.";ipucu.className="";setTimeout(gizle,4500);return true}
+dugme.addEventListener("click",()=>{if(!ses){sesli=true;sesAc();return}sesli=!sesli;if(sesli)sesAc();ses.kisik(!sesli);isaretle()});
+document.addEventListener("visibilitychange",()=>{if(!ses)return;if(document.hidden)ses.ctx.suspend();else if(sesli)ses.ctx.resume()});
 
 function kamera(dt){
  if(donus){const k=1-Math.exp(-dt*4);kam.a+=(donus.a-kam.a)*k;kam.e+=(donus.e-kam.e)*k}
@@ -300,7 +288,7 @@ function ciz(dt){
  kur(pZ,{...or,Go:hG.x,Gu:gur,B:k.B,F:k.F});ucgen();
  gl.enable(gl.DEPTH_TEST);
  kur(pU,or);gl.drawArrays(gl.TRIANGLES,0,64*32*6);
- kur(pS,{...or,K:hK.x,Nn:hN.x,Gk:gok,Gu:gur,M});gl.drawElements(gl.TRIANGLES,sayi,gl.UNSIGNED_INT,0);
+ kur(pS,{...or,K:hK.x,Nn:hN.x,Gu:gur,M});gl.drawElements(gl.TRIANGLES,sayi,gl.UNSIGNED_INT,0);
  gl.disable(gl.DEPTH_TEST);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,msaa.b);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,hdr.b);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,msaa.b);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
@@ -317,9 +305,10 @@ function dongu(ms){if(kayip)return;requestAnimationFrame(dongu);
  const ham=ms-son;son=ms;const dt=Math.min(.05,Math.max(0,ham/1000));
  akis+=(akisH-akis)*(1-Math.exp(-dt*5));zaman+=dt*akis;
  ciz(dt);
+ if(ses&&ses.ctx.state==="running")ses.guncelle({t:zaman,akis,a:kam.a,z:kam.z});
  if(ham<250){ort+=(ham-ort)*.06;if(++say>70){if(ort>23&&olcek>.45){olcek=Math.max(.45,olcek*.84);say=0;ort=16}}}}
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();kayip=true});
 cv.addEventListener("webglcontextrestored",()=>{gl.getExtension("EXT_color_buffer_float");gl.getExtension("EXT_color_buffer_half_float");kayip=false;hazirla();requestAnimationFrame(dongu)});
-try{hazirla();if(soru.has("t")){ipucu.hidden=true;ciz(0);window.kare=t=>{zaman=t;ciz(0)};window.kam=kam}else requestAnimationFrame(dongu)}
+try{hazirla();if(soru.has("t")){ipucu.hidden=dugme.hidden=true;ciz(0);window.kare=t=>{zaman=t;ciz(0)};window.kam=kam}else requestAnimationFrame(dongu)}
 catch(e){console.error(e);hata("Sahne açılamadı: "+String(e.message||e).slice(0,160))}
 })();

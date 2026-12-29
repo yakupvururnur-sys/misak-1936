@@ -12,4 +12,4 @@ Tarayıcıda oynanan, dilekten dileğe dallanan bir tefekkür oyunu. Hikâye `hi
 
 ## Deniz Parçası (`deniz/`)
 
-Etrafında dönülebilen, üstünde güneş yüzen gerçek zamanlı 3B deniz. Dış kütüphane yoktur, bütün sahne `deniz.js` içindeki WebGL2 gölgelendiricileriyle çizilir. `?t=12&a=0.8&e=0.6&z=1` belirli bir anı ve açıyı sabit kare olarak gösterir.
+Etrafında dönülebilen, üstünde güneş yüzen gerçek zamanlı 3B deniz. Dış kütüphane yoktur, bütün sahne `deniz.js` içindeki WebGL2 gölgelendiricileriyle çizilir. Ses `ses.js` içinde canlı üretilir: dalganın yüksekliği, güneşin salınımı ve bakış açısı sesi yönetir. `?t=12&a=0.8&e=0.6&z=1` belirli bir anı ve açıyı sabit kare olarak gösterir.
