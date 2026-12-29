@@ -46,11 +46,10 @@ body:not([data-durum=son]) #son{opacity:0;visibility:hidden}
 .ad{display:grid;gap:6px;width:100%;font-size:17px}
 .ad input{font:inherit;font-size:19px;color:var(--krem);background:rgba(255,246,226,.08);border:1px solid rgba(255,246,226,.35);border-radius:12px;padding:11px 14px;width:100%;-webkit-user-select:text;user-select:text}
 .ad input::placeholder{color:rgba(255,246,226,.66)}
-.koro2{display:flex;align-items:center;gap:14px;font-size:17px}
 .dug{display:flex;flex-wrap:wrap;gap:10px}.dug .ana{font-weight:700}
 .duz{background:none;border:0;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px;-webkit-backdrop-filter:none;backdrop-filter:none}
 .duz:hover{background:none!important}
-.bos #son{grid-template-columns:minmax(280px,34em);justify-content:center}.bos #son figure,.bos .ad,.bos .koro2,.bos #sesKaydet,.bos #kaydet{display:none}
+.bos #son{grid-template-columns:minmax(280px,34em);justify-content:center}.bos #son figure,.bos .ad,.bos #sesKaydet,.bos #kaydet{display:none}
 .bekle button{opacity:.6;pointer-events:none}
 @media(max-width:860px){
  #giris{justify-content:flex-start;padding-top:max(9vh,var(--ku));background:linear-gradient(180deg,rgba(7,15,27,.84),rgba(7,15,27,.62) 46%,rgba(7,15,27,0) 72%)}

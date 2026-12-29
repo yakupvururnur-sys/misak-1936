@@ -1,6 +1,6 @@
 /* Mikrofon, koro, yankı ve geri çalma. Hiçbir ses cihazdan çıkmaz. */
 (function () {
-  const SURUM = '3', EN_UZUN = 600; // saniye
+  const SURUM = '4', EN_UZUN = 600; // saniye
   const oturum = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
 
   function yanki(ac, sn) { // taş kubbe hissi: seyrek erken yansımalar + koyulaşan kuyruk
@@ -24,7 +24,7 @@
       await Promise.race([uyan, new Promise(r => setTimeout(r, 600))]);
       const G = v => { const g = ac.createGain(); g.gain.value = v; return g; };
       const koro = this.koro = new AudioWorkletNode(ac, 'koro', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit' });
-      const hp = this.giris = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 45;
+      const hp = this.giris = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 75;
       const kz = this.kz = G(1), kzS = this.kzS = G(1), kk = this.kk = G(0), ky = G(0.85), kd = G(0.55), sy = this.sy = G(0), sd = this.sd = G(0);
       const oda = ac.createConvolver(); oda.buffer = yanki(ac, 3.1);
       const lim = ac.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 10; lim.attack.value = 0.004; lim.release.value = 0.2; lim.knee.value = 8;
@@ -37,9 +37,9 @@
         if (m.par) { if (m.par.length) this.parca.push(m.par); return; }
         if (this.kapali) return;
         const o = this.A.kare(m[0], m[1], m[2]);
-        koro.port.postMessage({ koro: 1, kapi: this.A.kapi, ust: this.A.ust, alt: this.A.alt });
+        koro.port.postMessage({ koro: o.koro, ust: this.A.ust, alt: this.A.alt });
         if (++this.kareNo % 25 === 0) { // ses düzeyi: kısık mikrofonu da duyulur yap
-          const h = Math.max(0.8, Math.min(20, 0.26 / this.A.tavan)); this.kazanc += (h - this.kazanc) * 0.15;
+          const h = Math.max(0.8, Math.min(9, 0.26 / this.A.tavan)); this.kazanc += (h - this.kazanc) * 0.15;
           kz.gain.setTargetAtTime(this.kazanc, ac.currentTime, 0.3); kzS.gain.setTargetAtTime(this.kazanc, ac.currentTime, 0.3);
         }
         this.kareGeldi(o, this.A);

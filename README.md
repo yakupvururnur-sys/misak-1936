@@ -8,4 +8,4 @@ Tarayıcıda oynanan, dilekten dileğe dallanan bir tefekkür oyunu. Hikâye `hi
 
 ## Ses Bahçesi (`ses-bahcesi/`)
 
-Şarkı söyledikçe büyüyen bahçe. Ses iş parçacığı ve koro `koro-worklet.js`, ses izleme `analiz.js`, görüntü `gok.js`, `cicek.js`, `sahne.js`, ses yolu `ses.js`, MP3 kaydı `kaydet-isci.js` (`lame.js`: lamejs, LGPL-3.0), akış `uygulama.js` içindedir. Ses cihazdan çıkmaz.
+Şarkı söyledikçe büyüyen bahçe. Ses iş parçacığı ve koro `koro-worklet.js`, söyleyiş ölçümü `analiz.js`, görüntü `gok.js`, `cicek.js`, `sahne.js`, ses yolu `ses.js`, MP3 kaydı `kaydet-isci.js` (`lame.js`: lamejs, LGPL-3.0), akış `uygulama.js` içindedir. Ses cihazdan çıkmaz.

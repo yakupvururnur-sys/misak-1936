@@ -15,24 +15,24 @@ void main(){
  vec3 ufuk=vec3(.96,.56,.36),orta=vec3(.47,.25,.43),ust=vec3(.07,.10,.27);
  vec3 g2=mix(ufuk,orta,smoothstep(.17,.47,y));g2=mix(g2,ust,smoothstep(.38,.92,y));
  vec3 g3=mix(vec3(.16,.40,.45),vec3(.055,.10,.25),smoothstep(.15,.62,y));g3=mix(g3,vec3(.03,.035,.12),smoothstep(.55,1.,y));
- vec3 c=mix(g1,g2,isik);c=mix(c,g3,buyu*(.62-.40*isik));c*=.62+.50*buyu;
+ vec3 c=mix(g1,g2,isik);c=mix(c,g3,buyu*.88);
  c+=renk*ses*.07*exp(-abs(y-.22)*5.);
  float bul=fb(vec2(p.x*1.6-t*.012,y*5.));c+=mix(vec3(.02,.035,.05),vec3(.30,.13,.10),isik*(1.-buyu))*smoothstep(.5,.85,bul)*(1.-smoothstep(.3,.85,y));
  float ys=yildiz(p,26.,.80)+yildiz(p+3.3,48.,.84)*.6+yildiz(p+9.1,85.,.86)*.35;
- c+=ys*vec3(.85,.92,1.)*smoothstep(.3,.7,y)*(1.-.55*isik);
+ c+=ys*vec3(.85,.92,1.)*smoothstep(.3,.7,y)*(1.-.72*isik*(1.-buyu));
  vec2 m=p-vec2(o-.24,.84);float d=length(m),d2=length(m-vec2(.0185,.010));
  float ay=smoothstep(.0365,.0350,d)*smoothstep(.0300,.0320,d2);
  c+=vec3(1.,.93,.78)*(ay*.95+.10*exp(-d*9.)+.18*exp(-d*30.));
  if(buyu>.004){vec3 a=vec3(0.);
   for(int i=0;i<3;i++){float f=float(i);
    float x=p.x*(.9+f*.25)+f*3.7;
-   float kv=.60-.12*buyu+f*.085+.10*sin(x*1.7+t*.11+f*2.)+.13*(fb(vec2(x*1.1+t*.035,f*5.+t*.02))-.5);
+   float kv=.50+f*.085+.10*sin(x*1.7+t*.11+f*2.)+.13*(fb(vec2(x*1.1+t*.035,f*5.+t*.02))-.5);
    float q=y-kv;
    float isn=.40+.60*n(vec2(x*15.+t*.35+q*3.,f*9.+t*.12));isn*=.55+.45*n(vec2(x*46.-t*.5,f));
    float s=smoothstep(-.022,.012,q)*exp(-max(q,0.)*(6.2-f*.8));
    vec3 k=mix(vec3(.10,.95,.62),vec3(.22,.55,.98),smoothstep(0.,.20,q));k=mix(k,vec3(.92,.28,.62),smoothstep(.14,.42,q));
-   k=mix(k,renk*1.15,.45);a+=k*s*isn*(.80-f*.16);}
-  c+=a*buyu*(.55+.70*ses);}
+   a+=k*s*isn*(.80-f*.16);}
+  c+=a*buyu*(.72+.55*ses);}
  c+=dalga*vec3(1.,.82,.6)*.22*exp(-pow((length(vec2((u.x-.6)*o,y-.2))-(1.-dalga)*1.7)*4.,2.));
  c+=(h(gl_FragCoord.xy+fract(t))-.5)/170.;
  gl_FragColor=vec4(c,1.);}`;

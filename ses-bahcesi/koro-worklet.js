@@ -10,8 +10,8 @@ class Perde {
     this.sr = sr;
     this.adim = sr > 60000 ? 4 : 2;
     this.fs = sr / this.adim;
-    this.W = Math.round(this.fs * 0.028);
-    this.enUzun = Math.ceil(this.fs / 55);
+    this.W = Math.round(this.fs * 0.026);
+    this.enUzun = Math.ceil(this.fs / 65);
     this.enKisa = Math.floor(this.fs / 1250);
     this.N = this.W + this.enUzun + 2;
     this.halka = new Float32Array(4096);
@@ -43,7 +43,7 @@ class Perde {
     ort /= N;
     let e = 0;
     for (let i = 0; i < N; i++) { x[i] -= ort; e += x[i] * x[i]; }
-    if (e / N < 1e-9) return { f: 0, c: 0 };
+    if (e / N < 1e-8) return { f: 0, c: 0 };
     let top = 0; d[0] = 1;
     for (let t = 1; t <= enUzun; t++) {
       let s = 0;
@@ -95,11 +95,10 @@ class Koro extends AudioWorkletProcessor {
     this.ust = 1200; this.alt = -1200; this.ustH = 1200; this.altH = -1200;
     this.v = SESLER.map((s, i) => ({ ...s, s: 0, faz: i * 1.7, hiz: 0.23 + i * 0.07, gL: Math.cos((s.pan + 1) * Math.PI / 4), gR: Math.sin((s.pan + 1) * Math.PI / 4) }));
     this.kayit = false; this.par = new Int16Array(4096); this.pn = 0;
-    this.acik = true; this.kapi = 0.0003;
+    this.acik = true;
     this.port.onmessage = e => {
       const m = e.data;
       if (m.koro !== undefined) this.hedef = m.koro;
-      if (m.kapi !== undefined) this.kapi = m.kapi;
       if (m.ust !== undefined) { this.ustH = m.ust; this.altH = m.alt; }
       if (m.kayit !== undefined) { this.kayit = m.kayit; if (!m.kayit) this.kes(); }
       if (m.kapat) this.acik = false;
@@ -139,16 +138,16 @@ class Koro extends AudioWorkletProcessor {
         const r = this.perde.bul(), rms = Math.sqrt(this.guc / this.h);
         this.h = 0; this.guc = 0;
         this.port.postMessage([r.f, r.c, rms, this.n / sampleRate]);
-        if (r.c > (this.sesli ? 0.55 : 0.7) && r.f > 0 && rms > this.kapi) {
+        if (r.c > 0.78 && r.f > 0 && rms > 0.0015) {
           const T = sampleRate / r.f;
           // tek karelik oktav sıçramalarını yok say
           if (!this.sesli || Math.abs(Math.log2(T / this.T)) < 0.4 || ++this.sapma > 2) { this.T = T; this.sapma = 0; }
           if (!this.sesli) { this.sesli = true; this.iz = -1; }
           this.sessizKare = 0;
-        } else if (++this.sessizKare > 7) this.sesli = false;
+        } else if (++this.sessizKare > 2) this.sesli = false;
       }
     }
-    this.koro += (this.hedef - this.koro) * 0.01;
+    this.koro += (this.hedef - this.koro) * 0.004;
     this.ust += (this.ustH - this.ust) * 0.06; this.alt += (this.altH - this.alt) * 0.06;
     this.zarf += ((this.sesli ? 1 : 0) - this.zarf) * (this.sesli ? 0.02 : 0.08);
     if (this.sesli && this.T && this.koro > 0.003) {

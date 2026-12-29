@@ -24,7 +24,7 @@ self.onmessage = e => {
   self.sampleRate = oran;
   importScripts('koro-worklet.js?v=' + v, 'analiz.js?v=' + v, 'lame.js?v=' + v);
   const k = new Islemci(), A = new self.Analiz(), Y = new Yanki(oran), U = 128;
-  k.gelen = m => { if (!Array.isArray(m)) return; A.kare(m[0], m[1], m[2]); k.port.onmessage({ data: { koro: 1, kapi: A.kapi, ust: A.ust, alt: A.alt } }); };
+  k.gelen = m => { if (!Array.isArray(m)) return; const o = A.kare(m[0], m[1], m[2]); k.port.onmessage({ data: { koro: o.koro, ust: A.ust, alt: A.alt } }); };
   // düzey: kısık kayıt da duyulsun, iniş çıkışlar korunsun
   const g = []; for (const p of parca) for (let i = 0; i + 1024 <= p.length; i += 1024) { let s = 0; for (let j = 0; j < 1024; j++) s += p[i + j] * p[i + j]; g.push(Math.sqrt(s / 1024) / 32768); }
   g.sort((a, b) => a - b); const kz = Math.min(30, 0.17 / Math.max(1e-4, g[Math.floor(g.length * 0.95)] || 1));

@@ -17,7 +17,7 @@
       const o = A.kare(220 * Math.pow(2, (s + vib) / 1200), sus ? 0.1 : 0.985, sus ? 0.0004 : 0.05 + 0.045 * Math.sin(Math.PI * Math.min(1, bas / 1.4)));
       sahne.kare(o, A);
     } };
-    for (let k = 0; k < 2600; k++) { hay.adim(); if (k % 4 === 0) sahne.ilerle(0.04); }
+    for (let k = 0; k < 3600; k++) { hay.adim(); if (k % 4 === 0) sahne.ilerle(0.04); }
   }
 
   /* ---- döngü ---- */
@@ -33,13 +33,17 @@
     if (++kareS > 240 && ort > 25 && (sahne.nitelik || 1) > 0.6) { sahne.nitelik = (sahne.nitelik || 1) * 0.8; sahne.boyut(); kareS = 0; ort = 16; }
   }
 
-  const ILK = 'Söyle, mırıldan, fısılda. Bahçe sesini izler.';
-  let sesGeldi = 0;
+  const ILK = 'Bir nota seç ve tut. Çiçek orada açar.';
+  const KADEME = { 1: 'Bahçe uyanıyor.', 2: 'Çok güzel. Gökyüzü açılıyor.' };
+  let gorulen = 0, sesGeldi = 0;
   function kareGeldi(o, A) {
     sahne.kare(o, A);
     if (durum !== 'soyle') return;
     if (o.sesli) { sesGeldi++; sessizlik = 0; } else sessizlik++;
-    if (!sesGeldi && sessizlik === 600) soz('Sesin bana ulaşmıyor. Mikrofonun kapalı olmadığından emin ol.', 6);
+    if (!sesGeldi && sessizlik === 700) soz(A.tavan <= 0.0125 ? 'Sesin bana ulaşmıyor. Biraz daha yakından söyle.' : 'Seni duyuyorum. Bir notayı uzatarak başla.', 6);
+    for (const e of o.olay) if (e.tur === 'kademe' && e.yon > 0 && e.k > gorulen) {
+      gorulen = e.k; soz(e.k === 3 ? (kulaklik ? 'Koro sana katılıyor.' : 'Koro sana katıldı. Bitirince dinleyeceksin.') : KADEME[e.k], e.k === 3 ? 6 : 4);
+    }
   }
   async function uyanikKal(v) { try { if (v) kilit = await navigator.wakeLock.request('screen'); else if (kilit) { kilit.release(); kilit = null; } } catch (e) {} }
 
@@ -54,33 +58,35 @@
     ses.koroSes = +$('#koroSes').value;
     try {
       await ses.soyle(kul);
-      hay = null; sahne.sifirla(); sesGeldi = 0; sessizlik = 0; $('#koroAyar').hidden = !kul;
+      hay = null; sahne.sifirla(); gorulen = 0; sesGeldi = 0; sessizlik = 0; $('#koroAyar').hidden = !kul;
       git('soyle'); soz(ILK, 6); uyanikKal(true);
     } catch (e) { console.warn(e); if (durum !== 'giris') { git('giris'); hayaletKur(); } hata(e); }
     govde.classList.remove('bekle'); mesgul = false;
   }
   async function bitir(neden) {
     if (mesgul) return; mesgul = true; soz('');
-    
+    if (ses.A.tutus) sahne.kare(ses.A.kare(0, 0, 0), ses.A);
     ozet = ses.A.ozet; kayit = await ses.bitir(); uyanikKal(false);
     for (const f of sahne.cic) f.canli = false;
     for (let i = 0; i < 90; i++) sahne.ilerle(0.05); // son çiçekler de açılsın
     $('#ad').value = ''; await sonuc(); git('son'); mesgul = false; sesHazirla();
   }
   const sn = v => v.toLocaleString('tr-TR', { maximumFractionDigits: v < 10 ? 1 : 0 });
-  const NOTA = ['La', 'Si♭', 'Si', 'Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭'], nota = s => NOTA[((Math.round(s / 100) % 12) + 12) % 12];
   async function sonuc() {
-    const c = sahne.cic, say = t => c.filter(f => f.tur === t).length, o = ozet, var_ = c.length > 0;
+    const c = sahne.cic.filter(f => f.sure > 0.3), say = t => c.filter(f => f.tur === t && f.ac > 0.12).length, o = ozet, var_ = c.length > 0;
     govde.classList.toggle('bos', !var_);
-    $('#sonBas').textContent = var_ ? 'Sesinin bahçesi' : 'Bahçe henüz boş';
-    const L = ['lale', 'karanfil', 'hatayi', 'papatya'].map(k => [say(k), k]).filter(x => x[0]).map(x => x[0] + ' ' + x[1]), m = [];
-    if (!var_) m.push('Ses duyamadım. Mikrofona biraz yaklaşıp yeniden dene.');
+    $('#sonBas').textContent = !var_ ? 'Bahçe henüz tohumda' : o.koro > 3 ? 'Koronun söylediği bahçe' : o.enIyi > 0.4 ? 'Güzel bir bahçe oldu' : 'Bahçenin ilk filizleri';
+    const L = [['lale', 'lale'], ['karanfil', 'karanfil'], ['hatayi', 'hatayi'], ['papatya', 'papatya']].map(([k, a]) => [say(k), a]).filter(x => x[0]).map(x => x[0] + ' ' + x[1]);
+    let m = [];
+    if (!var_) m.push('Tutulan bir nota duyamadım. Sevdiğin bir şarkının uzun yerinden başla, ilk çiçek orada açar.');
     else {
       if (L.length) m.push((L.length > 1 ? L.slice(0, -1).join(', ') + ' ve ' + L[L.length - 1] : L[0]) + ' açtı.');
-      if (o.enUzun > 0.5) m.push('En uzun notan ' + sn(o.enUzun) + ' saniye sürdü.');
-      if (o.tiz - o.pes > 150) m.push('En pes notan ' + nota(o.pes) + ', en tiz notan ' + nota(o.tiz) + '.');
+      m.push('En uzun notanı ' + sn(o.enUzun) + ' saniye tuttun.');
+      if (o.koro >= 1) m.push('Koro ' + sn(o.koro) + ' saniye seninle söyledi.');
+      m.push(o.koro > 25 ? '' : o.koro >= 1 ? 'Akışını bozmazsan koro daha uzun kalır.' : o.enIyi > 0.4 ? 'Koroya az kaldı: cümle sonlarını bırakmadan, nefesinle taşı.' : 'Gökyüzünü açmak için uzun notaları sakince, dalgalandırmadan tut.');
     }
-    $('#sonSoz').textContent = m.join(' '); $('#dinle').textContent = 'Koroyla dinle';
+    $('#sonSoz').textContent = m.filter(Boolean).join(' ');
+    $('#dinle').textContent = o.koro >= 1 ? 'Koroyla dinle' : 'Kaydını dinle';
     if (var_) await resimYap();
   }
   let resimNo = 0;
@@ -96,13 +102,13 @@
   function sesHazirla() {
     if (isci) isci.terminate(); sesB = null; sesBekle = false; $('#sesKaydet').textContent = 'Sesi kaydet';
     if (!kayit || !kayit.n) return;
-    isci = new Worker('kaydet-isci.js?v=3');
+    isci = new Worker('kaydet-isci.js?v=4');
     isci.onmessage = e => {
       if (e.data.mp3) { sesB = e.data.mp3; isci.terminate(); isci = null; $('#sesKaydet').textContent = sesBekle ? 'Ses hazır, kaydet' : 'Sesi kaydet'; sesBekle = false; }
       else if (sesBekle) $('#sesKaydet').textContent = 'Hazırlanıyor %' + e.data.yuzde;
     };
     isci.onerror = e => { console.warn(e.message); isci = null; $('#sesKaydet').textContent = 'Hazırlanamadı, yeniden dene'; };
-    isci.postMessage({ parca: kayit.parca, n: kayit.n, oran: kayit.oran, koro: +$('#koroSes').value * 1.1, v: 3 });
+    isci.postMessage({ parca: kayit.parca, n: kayit.n, oran: kayit.oran, koro: +$('#koroSes').value * 1.1, v: 4 });
   }
   async function sesKaydet() {
     if (sesB) { await ver(sesB, dosyaAdi('.mp3'), 'audio/mpeg'); $('#sesKaydet').textContent = 'Sesi kaydet'; return; }
@@ -130,8 +136,8 @@
   $('#bitir').onclick = () => { if (durum === 'soyle') bitir(); else if (durum === 'dinle' && !mesgul) { ses.kapat(); sonaDon(); } };
   $('#dinle').onclick = dinle; $('#kaydet').onclick = kaydet; $('#yeni').onclick = () => basla(kulaklik);
   $('#basa').onclick = () => { git('giris'); hayaletKur(); };
-  let kz = 0; const koroDegis = e => { const v = +e.target.value; $('#koroSes').value = $('#koroSes2').value = v; if (ses) ses.koroAyar(v); clearTimeout(kz); if (durum === 'son') kz = setTimeout(sesHazirla, 500); else if (durum === 'dinle') sesEski = true; };
-  $('#koroSes').oninput = $('#koroSes2').oninput = koroDegis; $('#sesKaydet').onclick = sesKaydet;
+  $('#koroSes').oninput = e => { if (ses) ses.koroAyar(+e.target.value); if (durum === 'dinle') sesEski = true; };
+  $('#sesKaydet').onclick = sesKaydet;
   let adZ = 0; $('#ad').oninput = () => { clearTimeout(adZ); adZ = setTimeout(resimYap, 500); }; $('#ad').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
   let bz = 0; addEventListener('resize', () => { clearTimeout(bz); bz = setTimeout(() => sahne.boyut(), 120); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (durum === 'soyle' || durum === 'dinle') { uyanikKal(true); ses && ses.uyan(); } });
