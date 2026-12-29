@@ -1,9 +1,9 @@
 // Deniz Parçası: tek başına çalışan WebGL2 sahnesi, dış kütüphane yok.
-// Sıra: dalga konumu → normal → zemindeki gölge → sahne (HDR, MSAA) → ışıma → son görüntü.
+// Sıra: dalga konumu → normal → köpük → ışık engelleri → zemindeki gölge → sahne (HDR, MSAA) → ışıma → son görüntü.
 "use strict";
 (()=>{
 const cv=document.getElementById("c"),ipucu=document.getElementById("ipucu");
-const hata=m=>{ipucu.textContent=m;ipucu.className=""};
+const hata=m=>{cv.style.display="none";ipucu.textContent=m;ipucu.className=""};
 const gl=cv.getContext("webgl2",{antialias:false,alpha:false,powerPreference:"high-performance"});
 if(!gl)return hata("Bu tarayıcı WebGL2 desteklemiyor, sahne açılamadı.");
 const tamF=gl.getExtension("EXT_color_buffer_float"),yarimF=gl.getExtension("EXT_color_buffer_half_float");
@@ -25,6 +25,7 @@ const ISIK=(v=>{const l=Math.hypot(...v);return v.map(x=>x/l)})([-.80,.72,-.18])
 const BAS="#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n";
 const TAM=BAS+"out vec2 u;void main(){u=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(u*2.-1.,0,1);}";
 
+const LS=`const vec3 L=vec3(${ISIK.map(n)});`;
 const fsKonum=BAS+`in vec2 u;out vec4 o;uniform float t;${KABAR}
 // ince çırpıntı: sırtları sivri, birbirini sürükleyen dalga dizisi
 float cirpinti(vec2 p){
@@ -36,6 +37,7 @@ float cirpinti(vec2 p){
 void main(){vec2 p=(floor(gl_FragCoord.xy)/${n(N-1)})*2.-1.;
  vec3 r=kabar(p,t);float c=cirpinti(r.xz*.35+p*.65);
  float guc=.098*(1.+1.4*r.y);r.y+=guc*(c-.42);
+ float hd=distance(p,vec2(-.10));r.y+=.010*sin(hd*62.-t*7.5+1.5*sin(t*.9))*exp(-hd*6.5)*smoothstep(.06,.15,hd);
  o=vec4(r,c);}`;
 
 const fsNormal=BAS+`out vec4 o;uniform sampler2D K;
@@ -46,12 +48,31 @@ void main(){ivec2 i=ivec2(gl_FragCoord.xy);
  vec2 X=(b.xz-a.xz)*191.750,Z=(d.xz-c.xz)*191.750;float J=X.x*Z.y-X.y*Z.x; // 1 düz, 0 kıvrılmış sırt
  o=vec4(nn.xz,m.w,J);}`;
 
+// köpük: sırt sıkışınca doğar, suyla birlikte taşınır, yavaşça dağılır
+const fsKopuk=BAS+`in vec2 u;out vec4 o;uniform sampler2D Nn,Es,Gu;uniform float dt,t;
+void main(){vec2 e=vec2(1.2/512.,0);float y=dt>0.?.12:0.;
+ vec2 k=mix(texture(Es,u).xy,(texture(Es,u+e).xy+texture(Es,u-e).xy+texture(Es,u+e.yx).xy+texture(Es,u-e.yx).xy)*.25,y);
+ vec4 n=textureLod(Nn,u,1.);float g=texture(Gu,u*2.3+t*.01).x;
+ float kay=smoothstep(.50,.33,n.w+(g-.5)*.20)*smoothstep(.25,.55,n.z);
+ k.x=max(k.x-dt*(.18+.75*k.x),kay);  // taze, yoğun köpük
+ k.y=max(k.y-dt*(.06+.22*k.y),kay*.8); // geride kalan dantel
+ o=vec4(k,0,1);}`;
+// ışık engelleri: dalgaların birbirine düşürdüğü gölge, güneşi kapatan sırtlar, çukur karanlığı
+const fsEngel=BAS+LS+`in vec2 u;out vec4 o;uniform sampler2D K;uniform vec3 S;
+vec3 al(vec2 q){return texelFetch(K,ivec2(clamp(q,0.,1.)*${n(N-1)}),0).xyz;}
+float iz(vec3 p,vec3 d,float uz,float yum){float a=1.;for(int i=1;i<=16;i++){float s=uz*(float(i)-.5)/16.;vec3 q=p+d*s;vec2 g=q.xz*.5+.5;
+ if(any(lessThan(g,vec2(0)))||any(greaterThan(g,vec2(1))))break;a=min(a,1.-(al(g).y-q.y)*yum/(s+.05));}return clamp(a,0.,1.);}
+void main(){vec3 p=al(u);p.y+=.022;vec3 l=normalize(vec3(L.x,L.y*.62,L.z)),v=S+vec3(0,.07,0)-p;float d=length(v);
+ float ao=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec2 y=vec2(cos(a),sin(a));float m=0.;
+  for(int j=1;j<=4;j++){float s=.035*float(j*j)*.55;vec2 g=(p.xz+y*s)*.5+.5;if(any(lessThan(g,vec2(0)))||any(greaterThan(g,vec2(1))))break;m=max(m,(al(g).y-p.y)/s);}
+  ao+=m/sqrt(1.+m*m);}
+ o=vec4(iz(p,l,.9,1.9),iz(p,v/d,max(d-.12,.01),2.2),1.-ao/8.,1);}`;
+
 // zemine düşen gölge: su saydam, yalnızca ışığa yan duran kıvrımlar iz bırakır
 const vsAg=`uniform sampler2D K;uniform int M;
 vec3 kose(out vec2 uv,out float etek){int v=gl_VertexID;ivec2 i=ivec2(v%(M+3),v/(M+3))-1;ivec2 j=clamp(i,ivec2(0),ivec2(M));
  etek=(i==j)?0.:1.;ivec2 x=min(j*${N}/M,ivec2(${N-1}));uv=(vec2(x)+.5)/${n(N)};
  vec3 p=texelFetch(K,x,0).xyz;p.y-=etek*.012;return p;}`;
-const LS=`const vec3 L=vec3(${ISIK.map(n)});`;
 const vsGolge=BAS+vsAg+LS+`out vec2 uv;void main(){float e;vec3 p=kose(uv,e);vec2 q=p.xz-L.xz/L.y*(p.y-${n(ZEMIN)});
  gl_Position=vec4(q/${n(GOLGE)},0,1);}`;
 const fsGolge=BAS+LS+`in vec2 uv;out vec4 o;uniform sampler2D Nn;void main(){vec2 a=textureLod(Nn,uv,4.6).xy;
@@ -80,9 +101,10 @@ void main(){vec3 d=normalize(B*vec3((u*2.-1.)*F,-1.));
  o=vec4(c,s>50.?1.:coc(p));}`;
 
 const vsSu=BAS+vsAg+`uniform mat4 V;out vec3 P;out vec2 uv;out float E;void main(){P=kose(uv,E);gl_Position=V*vec4(P,1);}`;
-const fsSu=BAS+LS+ORTAK+`in vec3 P;in vec2 uv;in float E;out vec4 o;uniform sampler2D Nn,Gu;
+const fsSu=BAS+LS+ORTAK+`in vec3 P;in vec2 uv;in float E;out vec4 o;uniform sampler2D Nn,Gu,Kp,En;
 vec3 ac(vec2 a){return normalize(vec3(a.x,sqrt(max(.0025,1.-dot(a,a))),a.y));}
 vec3 h3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
+float ggx(float nh,float a){float b=nh*nh*(a*a-1.)+1.;return a*a/(3.1416*b*b);}
 float parilti(vec2 q,float kap,vec3 r){ // iri, yuvarlak, göz kırpan ışık taneleri
  vec2 i=floor(q),f=fract(q)-.5;vec3 h=h3(i);float R=mix(.16,.40,h.z);
  float w=max(length(fwidth(q))*.7,.02)+abs(coc(P))*.5;R+=abs(coc(P))*.15;float d=length(f-(h.xy-.5)*.3);
@@ -90,43 +112,59 @@ float parilti(vec2 q,float kap,vec3 r){ // iri, yuvarlak, göz kırpan ışık t
  return smoothstep(R+w,R-w,d)*step(1.-kap,h3(i+71.).x)*goz;}
 void main(){
  vec4 ham=texture(Nn,uv);vec3 V=normalize(G-P);
- vec3 ince=ac(ham.xy),iri=ac(textureLod(Nn,uv,3.6).xy);
+ // yakında beliren mikro pürüz
+ float fw=length(fwidth(uv));vec2 mk=vec2(0),ms=vec2(1./256.,0);
+ for(int i=0;i<2;i++){float o2=i==0?7.:19.;vec2 q=uv*vec2(o2,o2*1.35)+t*vec2(.05,-.035)*(i==0?1.:-1.7);float b0=texture(Gu,q).x;
+  mk+=vec2(texture(Gu,q+ms).x-b0,texture(Gu,q+ms.yx).x-b0)*(i==0?.95:.70)*smoothstep(.5,.08,fw*o2*24.);}
+ vec4 en=texture(En,uv);vec3 ince=ac(ham.xy-mk*1.3),iri=ac(textureLod(Nn,uv,3.6).xy);
  vec3 nn=normalize(mix(iri,ince,1.3));float ters=1.;
  if(dot(iri,V)<0.&&!gl_FrontFacing){ters=-1.;nn=-nn;iri=-iri;}
  float nv=max(dot(nn,V),0.),fr=.02+.98*pow(1.-nv,4.);
  vec3 r=reflect(-V,nn),ry=reflect(-V,normalize(mix(iri,ince,.5)));
  float tepe=smoothstep(.18,.80,ham.z);
- // suyun kendi rengi: derinde neredeyse siyah, sırtlarda zümrüt
- vec3 c=mix(vec3(.0025,.0095,.011),vec3(.010,.050,.048),tepe*tepe);
- float ark=pow(max(dot(-V,L)*.5+.5,0.),2.)*smoothstep(-.05,.35,P.y);
- c+=vec3(.006,.060,.050)*ark*tepe;
- c+=vec3(.010,.036,.036)*max(dot(nn,L),0.)*(.3+tepe);
- // ufka yakın yansıma: stüdyonun soluk mercanı
- c+=vec3(.42,.235,.205)*fr*smoothstep(-.35,.35,r.y)*.6;
+ // suyun kendi rengi: derinde neredeyse siyah, ince sırtlarda ışık geçiren zümrüt
+ float golge=mix(.28,1.,smoothstep(.0,.9,en.x)),gor=mix(.22,1.,smoothstep(.0,.6,en.y)),ao=mix(.35,1.,en.z);
+ gor=mix(1.,gor,smoothstep(.28,.62,distance(S,P))); // güneşin dibinde engel aranmaz
+ vec3 c=mix(vec3(.0028,.0115,.0130),vec3(.010,.052,.049),tepe*tepe)*(.35+.65*ao);
+ float ince2=smoothstep(.0,.30,P.y)*tepe;
+ c+=vec3(.006,.085,.066)*pow(max(dot(-V,L)*.5+.5,0.),2.)*ince2*(.3+.7*golge);
+ c+=vec3(.012,.046,.044)*max(dot(nn,L),0.)*(.3+tepe)*golge;
+ // yansıma: yukarıda soluk mercan duvar, aşağıda sıcak zemin
+ vec3 cev=mix(vec3(.50,.13,.085),vec3(.50,.255,.215),smoothstep(-.25,.35,r.y));
+ c+=cev*fr*.46*(.35+.65*ao);
  // sana dönen yamaçta şekilsiz, yumuşak bir zümrüt ışıma
- c+=vec3(.004,.034,.033)*smoothstep(.35,1.,ry.y)*(.45+.75*tepe)*step(0.,ters);
+ c+=vec3(.004,.034,.033)*smoothstep(.35,1.,ry.y)*(.45+.75*tepe)*step(0.,ters)*ao;
  // güneş: sıcak aydınlatma ve kırık yansıma
  vec3 sv=S-P;float sd=length(sv);vec3 sl=sv/sd;
- c+=TUR*vec3(1.,.42,1.)*(.020*(.25+max(dot(nn,sl),0.)*1.6)/(.03+sd*sd))*.55;
+ c+=TUR*vec3(1.,.42,1.)*(.020*(.25+max(dot(nn,sl),0.)*1.6)/(.03+sd*sd))*.55*(.25+.75*gor);
+ // güneş ince sırtın arkasındaysa ışık suyun içinden sızar
+ c+=vec3(.30,.115,.018)*pow(max(dot(-V,sl),0.),3.)*ince2*exp(-sd*2.2)*1.3;
  vec3 rs=reflect(-V,normalize(mix(iri,ince,1.7)));
  float ay=asin(min(R/sd,.99)),ac1=acos(clamp(dot(rs,sl),-1.,1.));
  float yan=smoothstep(ay*1.0+.06,ay*.8+.04,ac1);
- c+=vec3(1.,.062,.022)*yan*(.55+.9*fr)*smoothstep(1.7,.35,sd)*1.15;
+ c+=vec3(1.,.062,.022)*yan*(.55+.9*fr)*smoothstep(1.7,.35,sd)*1.15*smoothstep(.15,.7,gor);
  // ıslak parlaklık
- vec3 hv=normalize(L+V);float sp=pow(max(dot(nn,hv),0.),240.);
- vec3 L2=normalize(vec3(.55,.62,.55));float sp2=pow(max(dot(nn,normalize(L2+V)),0.),160.);
- c+=vec3(.95,1.,1.)*(sp*.05+sp2*.02);
+ vec3 hv=normalize(L+V);float sp=ggx(max(dot(nn,hv),0.),.085)*golge;
+ vec3 L2=normalize(vec3(.55,.62,.55));float sp2=ggx(max(dot(nn,normalize(L2+V)),0.),.12)*ao;
+ c+=vec3(.95,1.,1.)*min(sp*.0075+sp2*.0022,2.2);
  // köpük damarları
  float sirt=smoothstep(.47,.33,textureLod(Nn,uv,1.5).w);
  float lif=smoothstep(.45,.80,ham.z);
- c+=vec3(.105,.120,.112)*lif*lif*(.25+.75*smoothstep(.9,.3,ham.w))*smoothstep(-.2,.25,P.y+.05);
- c=mix(c,vec3(.62,.80,.88),sirt*(.15+.85*lif)*.8);
+ c+=vec3(.070,.082,.077)*lif*lif*(.25+.75*smoothstep(.9,.3,ham.w))*smoothstep(-.2,.25,P.y+.05)*(.4+.6*golge);
+ vec2 kp=texture(Kp,uv).xy;
+ vec2 fv=mat2(.814,-.581,.581,.814)*uv;fv+=.012*(texture(Gu,uv*3.).xy-.5);
+ float ag=abs(texture(Gu,fv*vec2(11.,5.)+.01*t).y-.5)*2.,ag2=abs(texture(Gu,fv*vec2(27.,15.)).z-.5)*2.,tane=texture(Gu,uv*61.).x;
+ float dantel=smoothstep(.26,.0,ag*.62+ag2*.38+.10-kp.y*.30)*smoothstep(.04,.40,kp.y);
+ float yogun=smoothstep(.45,.95,kp.x+(tane-.5)*.55+(1.-ag2)*.18);
+ float kor=clamp(dantel*.34+yogun*.70,0.,.80);
+ vec3 kisik=vec3(.60,.66,.66)*(.20+.80*max(dot(nn,L),0.)*golge)*(.5+.5*ao)+TUR*vec3(1.,.8,1.)*gor*.10/(.08+sd*sd);
+ c=mix(c,kisik,kor);
  // pırıltılar yalnızca ışığa bakan sırtlarda kümelenir
  float kume=smoothstep(.50,.66,texture(Gu,uv*1.7+vec2(.013,.007)*t).y);
  float yon=max(smoothstep(.80,.97,dot(iri,hv)),smoothstep(.86,.98,dot(iri,normalize(L2+V))));
- float kap=.20*kume*yon*smoothstep(.38,.62,ham.z)+.12*sirt;
+ float kap=.085*kume*yon*smoothstep(.38,.62,ham.z)+.05*sirt;
  float pr=parilti(uv*88.,kap,V)+parilti(uv.yx*66.+7.3,kap*.5,V);
- c+=vec3(1.,.97,.93)*pr*1.9*step(0.,ters);
+ c+=vec3(1.,.97,.93)*pr*1.7*(.3+.7*golge)*step(0.,ters);
  // kesik kenar: ince, içinden ışık geçen cam gibi
  float kn=min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y));
  c+=vec3(.012,.035,.034)*smoothstep(.004,.0,kn)*(1.-E*.6);
@@ -181,14 +219,16 @@ const at=(h)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,h?h.b:null);gl.viewport(0,0,h?h
 const ucgen=()=>gl.drawArrays(gl.TRIANGLES,0,3);
 const mipYap=x=>{gl.bindTexture(gl.TEXTURE_2D,x);gl.generateMipmap(gl.TEXTURE_2D)};
 
-let pK,pN,pG,pZ,pS,pU,pKu,pBu,pSon,hK,hN,hG,gur,M,sayi;
+let pK,pKo,pE,hF,hE,pN,pG,pZ,pS,pU,pKu,pBu,pSon,hK,hN,hG,gur,M,sayi;
 let hdr,msaa,isima=[],W=0,H=0,olcek=1;
 function hazirla(){
  gl.bindVertexArray(gl.createVertexArray());
  pK=prog(TAM,fsKonum);pN=prog(TAM,fsNormal);pG=prog(vsGolge,fsGolge);pZ=prog(TAM,fsZemin);pS=prog(vsSu,fsSu);pU=prog(vsGun,fsGun);
+ pKo=prog(TAM,fsKopuk);pE=prog(TAM,fsEngel);
  pKu=prog(TAM,fsKucult);pBu=prog(TAM,fsBuyut);pSon=prog(TAM,fsSon);
  const LM=gl.LINEAR_MIPMAP_LINEAR;
- hK=hedef(N,N,tamF?gl.RGBA32F:gl.RGBA16F,gl.NEAREST);hN=hedef(N,N,gl.RGBA16F,LM);hG=hedef(1024,1024,gl.RGBA8,LM);
+ hK=hedef(N,N,tamF?gl.RGBA32F:gl.RGBA16F,gl.NEAREST);hN=hedef(N,N,gl.RGBA16F,LM);hG=hedef(1024,1024,gl.RGBA8,LM);hE=hedef(256,256,gl.RGBA8,gl.LINEAR);
+ hF=[0,1].map(()=>{const h=hedef(512,512,gl.RGBA16F,gl.LINEAR);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return h});
  const an=gl.getExtension("EXT_texture_filter_anisotropic");
  if(an){gl.bindTexture(gl.TEXTURE_2D,hN.x);gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8)}
  // döşenebilir yumuşak gürültü
@@ -274,12 +314,16 @@ function kamera(dt){
 
 /* ---- çizim ---- */
 const R=.128;let zaman=soru.has("t")?+soru.get("t"):12.4;
-function ciz(dt){
- boyutla();const k=kamera(dt),t=zaman;
- const g=kabar(-.10,-.10,t),S=[g[0],g[1]+.075,g[2]];
+function dalga(t,dt){ // konum, normal ve köpüğü bir adım ilerletir
  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
  at(hK);kur(pK,{t});ucgen();
  at(hN);kur(pN,{K:hK.x});ucgen();mipYap(hN.x);
+ at(hF[1]);kur(pKo,{Nn:hN.x,Es:hF[0].x,Gu:gur,dt,t});ucgen();hF.reverse()}
+function ciz(dt,ddt){
+ boyutla();const k=kamera(dt),t=zaman;
+ const g=kabar(-.10,-.10,t),S=[g[0],g[1]+.075,g[2]];
+ dalga(t,ddt);
+ at(hE);kur(pE,{K:hK.x,S});ucgen();
  at(hG);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);
  kur(pG,{K:hK.x,Nn:hN.x,M});gl.drawElements(gl.TRIANGLES,sayi,gl.UNSIGNED_INT,0);gl.disable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);mipYap(hG.x);
  // odak güneşin üstünde
@@ -288,7 +332,7 @@ function ciz(dt){
  kur(pZ,{...or,Go:hG.x,Gu:gur,B:k.B,F:k.F});ucgen();
  gl.enable(gl.DEPTH_TEST);
  kur(pU,or);gl.drawArrays(gl.TRIANGLES,0,64*32*6);
- kur(pS,{...or,K:hK.x,Nn:hN.x,Gu:gur,M});gl.drawElements(gl.TRIANGLES,sayi,gl.UNSIGNED_INT,0);
+ kur(pS,{...or,K:hK.x,Nn:hN.x,Gu:gur,Kp:hF[0].x,En:hE.x,M});gl.drawElements(gl.TRIANGLES,sayi,gl.UNSIGNED_INT,0);
  gl.disable(gl.DEPTH_TEST);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,msaa.b);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,hdr.b);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,msaa.b);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
@@ -304,11 +348,11 @@ let son=0,ort=16,say=0,kayip=false;
 function dongu(ms){if(kayip)return;requestAnimationFrame(dongu);
  const ham=ms-son;son=ms;const dt=Math.min(.05,Math.max(0,ham/1000));
  akis+=(akisH-akis)*(1-Math.exp(-dt*5));zaman+=dt*akis;
- ciz(dt);
+ ciz(dt,dt*akis);
  if(ses&&ses.ctx.state==="running")ses.guncelle({t:zaman,akis,a:kam.a,z:kam.z});
  if(ham<250){ort+=(ham-ort)*.06;if(++say>70){if(ort>23&&olcek>.45){olcek=Math.max(.45,olcek*.84);say=0;ort=16}}}}
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();kayip=true});
 cv.addEventListener("webglcontextrestored",()=>{gl.getExtension("EXT_color_buffer_float");gl.getExtension("EXT_color_buffer_half_float");kayip=false;hazirla();requestAnimationFrame(dongu)});
-try{hazirla();if(soru.has("t")){ipucu.hidden=dugme.hidden=true;ciz(0);window.kare=t=>{zaman=t;ciz(0)};window.kam=kam}else requestAnimationFrame(dongu)}
+try{hazirla();if(soru.has("t")){ipucu.hidden=dugme.hidden=true;const isit=()=>{for(let i=30;i>0;i--)dalga(zaman-i*.1,.1);ciz(0,.1)};isit();window.kare=t=>{const d=Math.max(0,Math.min(.2,t-zaman));zaman=t;ciz(0,d)};window.kam=kam}else requestAnimationFrame(dongu)}
 catch(e){console.error(e);hata("Sahne açılamadı: "+String(e.message||e).slice(0,160))}
 })();
