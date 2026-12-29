@@ -49,8 +49,9 @@ static V T1,T2;static inline V anaYon(Rng&r){float a=sqrtf(r())*A.Lac,f=6.283185
 static inline V cevre(V r,bool isikli){ // stüdyo: mercan duvar, koyu tavan, tepede uzun bantlar
  V e=mix(V(.66f,.150f,.095f),V(.60f,.225f,.170f),sm(-.12f,.10f,r.y));e=mix(e,V(.05f,.095f,.105f),sm(.10f,.55f,r.y));
  if(r.y>.1f){float kx=r.x/(.3f+r.y),kz=r.z/(.3f+r.y);
-  float b1=sm(.16f,.0f,fabsf(kx*.55f+kz*.84f+.52f)-.10f)*sm(1.1f,.7f,fabsf(kx*.84f-kz*.55f));float b2=sm(.12f,.0f,fabsf(kx*.8f-kz*.6f-.55f)-.05f)*sm(.95f,.6f,fabsf(kx*.6f+kz*.8f));
-  e=e+V(.75f,1.25f,1.28f)*b1+V(.55f,.95f,.98f)*b2;
+  // düz kenarlı levha yerine yumuşak geçişli ışık alanları: su üstünde boya gibi iki ton oluşmaz
+  float p=kx*.55f+kz*.84f+.52f,q=kx*.84f-kz*.55f,b1=expf(-p*p*16.f-q*q*1.6f);p=kx*.8f-kz*.6f-.55f;q=kx*.6f+kz*.8f;float b2=expf(-p*p*26.f-q*q*2.2f);p=kx+.1f;q=kz-.25f;float b3=expf(-(p*p+q*q)*.9f);
+  e=e+(V(.95f,1.5f,1.55f)*b1+V(.75f,1.25f,1.3f)*b2+V(.10f,.21f,.22f)*b3)*sm(.1f,.45f,r.y);
   float g=dot(r,vL);e=e+V(.9f,1.0f,1.0f)*sm(.80f,1.f,g)*.6f;}
  if(isikli){float c=dot(r,vL),k=cosf(A.Lac*1.05f),k2=cosf(A.Lac*.85f);if(c>k)e=e+Lk*sm(k,k2,c);}
  return e;}
@@ -92,13 +93,14 @@ static V suici(V o,V d,Rng&r,int der){
    // ışığın su içindeki yolu
    float ic=q-A.R;Hit g=izle(p,w,1e-4f,ic);if(g.id>=0)ic=std::min(ic,g.t+.25f*(ic-g.t)*.0f);
    float sn=std::min(A.R*A.R/(q*q),1.f),Om=2*PI*(1-sqrtf(std::max(0.f,1-sn)));
-   L=L+ex(V(8.f,11.f,12.f),u)*V(3.6f,.75f,.4f)*sac(V(12.f,20.f,24.f)*ic,dot(d,w),3,.74f)*Lg*(Om/pdf*A.gg);}}
+   L=L+ex(V(10.f,12.f,13.f),u)*V(5.4f,1.15f,.5f)*sac(V(19.f,25.f,30.f)*ic,dot(d,w),3,.74f)*Lg*(Om/pdf*A.gg);}}
  V T=ex(st,s),p=o+d*s;
  if(top){V q=nrm(p-vS);return L+T*gunes(q,d*-1.f)*1.0f;}
  if(h.id<0)return L;
  V n=h.id==0?ust(h).n:yn(h);if(dot(n,d)<0)n=n*-1.f;float c=dot(n,d),F=fres(c,1/1.333f);
  if(F<.999f){float e=1.333f,k=1-e*e*(1-c*c);V t=nrm(d*e+n*(sqrtf(std::max(k,0.f))-e*c));V Lo;float tt=1e9f;V q=p+t*1e-3f;if(kure(q,t,tt))Lo=gYan(nrm(q+t*tt-vS),t*-1.f);else Lo=t.y<-.02f?arka(q,t):cevre(t,false);L=L+T*Lo*(1-F);}
  if(der>0&&std::max(T.x,std::max(T.y,T.z))*F>.03f){V rr=d-n*(2*c);L=L+T*suici(p-n*3e-4f,rr,r,der-1)*F;}
+ else if(F>.0f)L=L+T*V(.17f,.15f,.135f)*F; // yolun kalanı: kenarda biriken yaygın ışık
  return L;}
 static V kopRenk(V p,V n,Rng&r){V w=anaYon(r);float c=std::max(dot(n,w),0.f);V L(0);if(c>0){Hit g=dis(p+n*2e-3f,w);float bt=1e9f;if(g.id<0&&!kure(p,w,bt))L=L+Lk*(PI*A.Lac*A.Lac*c/PI);else if(g.id>=0)L=L+Lk*(A.Lac*A.Lac*c*.25f);}
  V v=vS-p;float q=len(v);v=v*(1/q);float cs=std::max(dot(n,v)*.7f+.3f,0.f),sn=std::min(A.R*A.R/(q*q),1.f);L=L+Lg*(sn*cs*.45f);
@@ -109,7 +111,7 @@ static V yans(V p,V d,Rng&r){Hit h=dis(p,d,8e-4f);float tk=h.t;if(kure(p,d,tk))r
   V v=vS-q;float l2=dot(v,v);return e*F+govde+V(.9f,.16f,.02f)*(.012f/(l2+.02f));}
  if(d.y<-.02f)return arka(p,d);return cevre(d,true);}
 static V su(V o,V d,const Hit&h,Rng&r,V*N,V*alb){
- V p=o+d*h.t,n;float k=0;Ust u;bool us=h.id==0;if(us){u=ust(h);n=u.n;k=u.k;}else n=yn(h);if(dot(yn(h),d)>0&&!us)n=n*-1.f;
+ V p=o+d*h.t,n;float k=0;Ust u;bool us=h.id==0;if(us){u=ust(h);k=u.k;float a=6.2831853f*r(),b=.030f*sqrtf(-2*logf(1-r()*.98f));n=nrm(u.n+V(b*cosf(a),0,b*sinf(a)));}else n=yn(h);if(dot(yn(h),d)>0&&!us)n=n*-1.f;
  float c=-dot(n,d);if(c<.02f){n=nrm(n+d*(-(.02f-c)*-1.f)*-1.f);c=std::max(-dot(n,d),.02f);}
  *N=n;float F=fres(c,1.333f);V rr=d+n*(2*c);if(rr.y<-.0f&&us&&dot(rr,V(0,1,0))<-.35f){}
  float e=1/1.333f,q=1-e*e*(1-c*c);V t=nrm(d*e+n*(e*c-sqrtf(std::max(q,0.f))));
