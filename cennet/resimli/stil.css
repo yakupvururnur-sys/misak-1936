@@ -37,7 +37,7 @@ h1,h2,#ayet p,#yer{font-family:"Iowan Old Style",Palatino,"Book Antiqua",Georgia
 #defter header button{height:44px;border:0;border-radius:22px;padding:0 20px;background:#ffdf94;color:#2b2410}
 #izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 #izgara button{border:0;background:none;padding:0;text-align:left;font-size:14px;line-height:1.25}
-#izgara i{display:block;aspect-ratio:1;border-radius:14px;background:#17404f url(img/kucuk.jpg?v=5) 0 0/1100% 1100%;margin-bottom:5px}
+#izgara i{display:block;aspect-ratio:1;border-radius:14px;background:#17404f url(img/kucuk.jpg?v=6) 0 0/1100% 1100%;margin-bottom:5px}
 #izgara .yok{color:#7fa3ae}#izgara .yok i{background:#17404f;display:grid;place-items:center;font:italic 40px Georgia,serif}#izgara .yok i::before{content:"?"}
 #cevaplar{margin-top:26px;max-width:60ch}#cevaplar p{margin:12px 0}#cevaplar small{display:block;color:#ffe9b8;font-size:14px}
 #kapak{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:24px;background:radial-gradient(circle at 50% 40%,#0d283600,#0d2836c0);transition:opacity 1.2s}
