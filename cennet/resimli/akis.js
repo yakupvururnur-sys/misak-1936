@@ -67,8 +67,8 @@ function nal(s) { if (sahne !== s) return; Ses.nal(); setTimeout(() => nal(s), 5
 function ayetGoster(s, f) { if (!s.ayet) return f(); const a = $('ayet'); a.querySelector('p').textContent = s.ayet[0]; a.querySelector('small').textContent = s.ayet[1]; a.hidden = false; a.style.animation = 'none'; void a.offsetWidth; a.style.animation = ''; clearTimeout(ayetGoster.z); if (!s.sakin && !s.isikli) ayetGoster.z = setTimeout(() => a.hidden = true, 14000); f(); }
 
 // ---- oyunlar ----
-function oyunBasla(s) { const o = Oyun[s.oyun]; sayac = 0; o.kur(); oyun = o; $('soz').textContent = o.yon; yuz('i'); dilekler(); }
-function oyunBitti() { if (!oyun) return; oyun = null; const s = sahne; M.hx = 0; M.hy = s.hy || 0; if (sayac > 2) Ses.hayret(); soyle(s.sonra || [['s', 'Şimdi ne istersin?']], () => ayetGoster(s, () => dilekler())); }
+function oyunBasla(s) { const o = Oyun[s.oyun]; sayac = 0; o.kur(); oyun = o; $('kerem').style.visibility = o.icinde ? 'hidden' : ''; $('soz').textContent = o.yon; yuz('i'); dilekler(); }
+function oyunBitti() { if (!oyun) return; oyun = null; $('kerem').style.visibility = ''; const s = sahne; M.hx = 0; M.hy = s.hy || 0; if (sayac > 2) Ses.hayret(); soyle(s.sonra || [['s', 'Şimdi ne istersin?']], () => ayetGoster(s, () => dilekler())); }
 
 // ---- özel anlar ----
 function sarayKoy() { const s = sahne; DURUM.saray[s.id] = 1; kaydet(); konan.push({n: 'saraysprite', u: s.yer[0], v: s.yer[1], b: s.yer[2], t: M.T}); const [x, y] = ekr(s.yer[0], s.yer[1] - s.yer[2] / 2); patla(x, y, 60, 0, 320); Ses.hayret(); soyle([sec(KONDU)], () => dilekler()); }

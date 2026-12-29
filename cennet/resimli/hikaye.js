@@ -67,7 +67,7 @@ cep: {b: 'tasi kart', n: '.25,.3 .75,.3 .24,.55 .76,.55', kr: ['sag'], bl: 1, es
 sofra: {b: 'asili baloncuk', n: '.38,.3 .62,.32 .28,.45 .72,.45', kr: ['sag'], bl: 0, hy: 0.16, ad: 'Büyük sofra', hava: 'yaprak', ses: 'su kus', kisi: 'sofra',
   soz: [['s', 'Sofra hazır. Bir tek onlar eksik.'], ['d', 'Kimleri çağıralım? Adını yaz, gelsin. Kavuşmayı umduğun kim varsa…']],
   sonra: [['g', 'Şu kahkahaları duyuyor musun? Hangisine güldüler, ben de bilmiyorum, yine de gülüyorum!'], ['d', 'Kimse saate bakmıyor. Kimse "artık kalkalım" demiyor.']],
-  ayet: ['Biz onların gönüllerinde olan kini çıkardık; artık onlar sedirler üzerinde karşılıklı oturan kardeşlerdir.', 'Hicr, 47'],
+  ayet: ['Orada meyveler ve her istedikleri onlarındır.', 'Yâsîn, 57'],
   yol: [['isin', 'Yemekten sonra ışın savaşı!'], ['sahil', 'Çayları sahilde içelim'], ['cocukluk', 'Eski evimizi özledim'], ['dondurma', 'Tatlı da isteriz'], ['yol', 'Komşuları da ziyaret edelim']],
   m: ['Sofrada ilk kimin yanına oturursun?', [['En çok özlediğimin', 'd', 'Belki hiçbir şey konuşmazsınız. Yan yana durmak yeter.'], ['Küs kaldığımın', 'd', 'Artık kin yok. O da sana yer ayırmış, bak.'], ['En çok güldürenin', 'g', 'Çay burnumdan gelecek, belli!']]]},
 sahil: {b: 'baloncuk yuru', n: '.4,.75 .62,.78 .75,.7', kr: ['govde',.5,.8,.22,'arkaotur'], bl: 3, bt:'kor', hy: 0.16, ad: 'Sahil', su: .64, hava: 'kivilcim', ses: 'dalga ates', kisi: 'sahil', yer: [.8, .665, .3],
