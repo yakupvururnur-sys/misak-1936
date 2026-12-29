@@ -34,9 +34,9 @@ let tut = null;
 async function basTut(n, ms, u = .5, v = .55) { tut = {p: 0, u, v}; const s0 = performance.now(); let o = s0; while (tut.p < 1) { await new Promise(r => setTimeout(r, 30)); say_(n); const t = performance.now(); if (basili) { const e = Math.floor(tut.p * 9); tut.p += (t - o) / ms; if (Math.floor(tut.p * 9) > e) Ses.nota(e, .05); } o = t; } tut = null; }
 adimlar.push(() => { if (!tut) return; const [x, y] = basili ? [basili.x, basili.y] : [M.w * tut.u, M.h * tut.v], r = 58, q = .5 + .5 * Math.sin(M.T * 2.6); g2.globalCompositeOperation = 'lighter'; nokta(0, x, y, basili ? 190 + tut.p * 260 : 110 + q * 40, basili ? .75 : .5); g2.globalCompositeOperation = 'source-over'; g2.lineWidth = 5; g2.lineCap = 'round'; g2.strokeStyle = '#ffffff40'; g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.stroke(); if (tut.p > 0) { g2.strokeStyle = '#ffe3a0'; g2.beginPath(); g2.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + PI2 * tut.p); g2.stroke(); } });
 // Sinematik film: gelmezse oyun durmaz, geçilir
-const filmler = {}; const filmHazir = ad => filmler[ad] || (filmler[ad] = (() => { const v = document.createElement('video'); v.src = `film/${ad}.mp4`; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.className = 'film'; return v; })());
+const filmler = {}; const filmHazir = ad => filmler[ad] || (filmler[ad] = (() => { const v = document.createElement('video'); v.src = `film/${ad}.mp4?v=5`; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.className = 'film'; return v; })());
 async function film(n, ad, {ses, kapat = 900} = {}) {
-  const v = filmHazir(ad); document.body.insertBefore(v, document.getElementById('yer')); try { v.currentTime = 0; await v.play(); } catch (e) { v.remove(); return false; }
+  const v = filmHazir(ad); document.body.insertBefore(v, document.getElementById('yer')); try { v.currentTime = 0; await Promise.race([v.play(), new Promise((_, r) => setTimeout(r, 6000))]); } catch (e) { v.remove(); return false; }
   requestAnimationFrame(() => v.classList.add('a')); try { ses?.(v); const s = performance.now(); await kosul(n, () => v.ended || v.error || performance.now() - s > 16000); } finally { v.classList.remove('a'); setTimeout(() => { v.pause(); v.remove(); }, kapat); } return true;
 }
 const zamanla = (v, L) => { const t = setInterval(() => { if (v.ended || !v.isConnected) return clearInterval(t); while (L.length && v.currentTime >= L[0][0]) L.shift()[1](); }, 30); };
@@ -61,7 +61,7 @@ const ANLAR = {
     sus(); havaKur(''); Ses.ortam('', 'sessiz'); M.dlH = 0; await goster(n, ilkVar('kapi', 'yildizici'), {ton: [.8, .78, .8]}); await dur(n, 600); await de(n, 'Artık bırakabilirsin.', 200, 1); await kosul(n, () => !basili); sus(); await dur(n, 500);
     await film(n, 'tas', {ses: v => zamanla(v, [[.55, () => Ses.gum()], [.85, () => Ses.gum()], [1.15, () => Ses.gum()], [2.2, () => Ses.nota(0, .08)], [2.9, () => Ses.nota(2, .08)], [3.5, () => Ses.nota(4, .09)], [4.1, () => Ses.nota(6, .1)]])});
     AN.className = 'siyah'; Ses.kis(0); await dur(n, 1800); AY.classList.add('dev'); await de(n, 'Bitti.', 2600); AY.classList.remove('dev'); Ses.kis(1); AN.className = '';
-    await film(n, 'kapi', {ses: v => zamanla(v, [[.4, () => Ses.kapi()], [2.2, () => Ses.hayret()], [3.8, () => Ses.hayret()]]), kapat: 1500}); AN.className = 'ak'; await dur(n, 500);
+    await film(n, 'kapi', {ses: v => zamanla(v, [[.95, () => Ses.kapi()], [2.2, () => Ses.hayret()], [3.8, () => Ses.hayret()]]), kapat: 1500}); AN.className = 'ak'; await dur(n, 500);
     await ayetDe(n, '"Bizden üzüntüyü gideren Allah\'a hamdolsun."', 'Fâtır, 34', 3600);
   }},
   saat: {en: 4, f: async n => {

@@ -30,7 +30,7 @@ function dilekler(yeniTur) {
   const Y0 = s.yol.filter(([k]) => yeni(k)), V = new Set(Y0.map(y => y[0])), D = GENEL.filter(([k]) => yeni(k) && !V.has(k)).sort(() => Math.random() - .5);
   let L = tur ? [...Y0.slice(4), ...D].slice(0, 4) : Y0.slice(0, 4); while (!tur && !s.sakin && (L.length < 3 || L.length < 4 && Math.random() < .6) && D.length) L.push(D.pop()); if (!L.length && D.length) L.push(D.pop());
   if (yeni('ufuk') && !tur && (gezilen() >= 15 || !L.length)) L = [['ufuk', 'Ufuktaki o ışığa gideyim'], ...L].slice(0, 4);
-  if (s.id === 'ufuk' && !DURUM.an.donus) { dugme('Işığa doğru yürüyeyim', 'yeni', () => { if (!kilit) an('donus').then(() => devamSahne('nehir')); }); return; }
+  if (s.id === 'ufuk' && !DURUM.an.donus) { dugme('Işığa doğru yürüyeyim', 'yeni', () => { if (!kilit) an('donus').then(donusten); }); return; }
   if (!L.length) { yuz('h'); $('soz').textContent = 'İnanmıyorum… Hepsini gördük! Baştan başlarsak bambaşka bir yoldan gideriz.'; dugme('Baştan başlayalım', 'yeni', sifirla); return; }
   if (s.boya && !tur) for (const [r, t] of BOYA) { const b = dugme('', 'renk', () => { DURUM.boya = t; M.tonH = t; kaydet(); patla(M.w / 2, M.h * .4, 40); Ses.hayret(); yuz('h'); }); b.style.background = r; b.setAttribute('aria-label', 'Gezegenin rengi'); }
   for (const [k, m] of L.slice(0, 4)) dugme(m, 'yeni', e => git(k, e.clientX, e.clientY));
@@ -61,6 +61,7 @@ async function git(k, x, y) {
   let L = s.soz; for (const t of DURUM.tas || []) if (KARSILIK[t]?.[0] === k) L = [...KARSILIK[t][1], ...L];
   if (k === 'nehir' && DURUM.giris === 1) { DURUM.giris = 2; kaydet(); L = [['d', 'Geçti. Hepsi geçti.'], ...L]; } const n = gezilen(); if (ilkMi && n === 15) L = [...L, ['b', 'Bu arada… Ufuktaki o ışığı sen de görüyor musun? Baştan beri orada.']]; if (ilkMi && n === 40) L = [...L, ['h', 'Kırk yer gezdik! Ve hâlâ merak ediyorum. Nasıl bitmez?']];
   if (s.saygi || s.sakin) L = s.soz;
+  if (onSoz) { if (!s.saygi) L = [onSoz, ...L]; onSoz = null; }
   soyle(L, () => s.oyun ? oyunBasla(s) : ayetGoster(s, () => dilekler()));
 }
 function nal(s) { if (sahne !== s) return; Ses.nal(); setTimeout(() => nal(s), 520); }
@@ -101,12 +102,15 @@ $('bDefter').onclick = () => {
 };
 $('kapat').onclick = () => $('defter').hidden = true;
 function sifirla() { if (kilit) return; for (const k in DURUM) delete DURUM[k]; Object.assign(DURUM, BOSDURUM()); atlanan = {}; kaydet(); $('defter').hidden = true; an('giris').then(() => { DURUM.giris = 1; git('nehir', M.w / 2, M.h / 2); }); }
+// Finalden sonra da görülmüş bir yere dönülmez: sıradaki yeni bir yerdir
+let onSoz = null;
+function donusten() { const D = GENEL.filter(([k]) => yeni(k) && k !== 'ufuk' && !S[k].saygi); if (!D.length) return devamSahne('ufuk'); DURUM.anArasi = 0; onSoz = ['s', 'İstersen devam ederiz. İstersen bugünlük bu kadar, ben hep buradayım.']; return git(D[Math.random() * D.length | 0][0]); }
 async function devamSahne(k) { kilit = false; sahne = null; await sahneGoster(S[k]); sahne = S[k]; havaKur(S[k].hava); Ses.ortam(S[k].ses, S[k].kip || 'huzur'); $('alt').hidden = false; $('alt').classList.remove('gizli'); soyle([['s', 'İstersen buradan devam ederiz. İstersen bugünlük bu kadar, ben hep buradayım.']], () => dilekler()); }
 $('sifirla').onclick = e => { const b = e.target; if (b.className) return sifirla(); b.className = 'emin'; b.textContent = 'Emin misin? Her şey silinir'; };
 
 // ---- açılış ----
 (async () => {
-  const [d, m] = await Promise.all([yukle('img/derinlik.jpg'), yukle('img/hareket.jpg')]); dokuYap(d, 2); dokuYap(m, 4); const dv = gezilen() > 0 && S[DURUM.son], ilk = dv || S.nehir; await sahneGoster(ilk); havaKur('zerre');
+  const [d, m] = await Promise.all([yukle('img/derinlik.jpg?v=5'), yukle('img/hareket.jpg?v=5')]); dokuYap(d, 2); dokuYap(m, 4); const dv = gezilen() > 0 && S[DURUM.son], ilk = dv || S.nehir; await sahneGoster(ilk); havaKur('zerre');
   const b = $('basla'), c = $('bastan'); filmHazir('tas'); b.disabled = false; b.textContent = dv ? 'Devam et' : 'Başla'; c.hidden = !dv;
   const ac = () => { Ses.kur(); egimAc(); $('kapak').classList.add('git'); $('dugme').hidden = false; };
   c.onclick = () => { if (!c.dataset.emin) { c.dataset.emin = 1; c.textContent = 'Emin misin? Her şey silinir'; return; } ac(); sifirla(); };
