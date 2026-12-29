@@ -42,8 +42,8 @@
   }
 
   /* Sap, yaprak, baş. Resimde de canlı sahnede de aynı çizim. */
-  function cicekCiz(g, f, x, yT, yB, r, t, isik, onbellek) {
-    const b = f.b, sal = Math.sin(t * 0.9 + f.faz) * 0.018 + Math.sin(t * 2.3 + f.faz * 2) * 0.006;
+  function cicekCiz(g, f, x, yT, yB, r, t, isik, onbellek, ses = 0) {
+    const b = f.b, sal = Math.sin(t * 0.9 + f.faz) * 0.018 + Math.sin(t * 5.2 + f.faz + x * 0.01) * 0.022 * ses + Math.sin(t * 2.3 + f.faz * 2) * 0.006;
     const boy = (yT - yB) * b, eg = (f.eg + sal * 2) * boy * 0.5;
     const ux = x + sal * boy, uy = yT - boy, kx = x + eg, ky = yT - boy * 0.55;
     const s1 = kar([24, 66, 74], [74, 152, 104], 0.25 + 0.75 * isik), s2 = kar([14, 44, 56], [34, 104, 84], 0.25 + 0.75 * isik);
@@ -54,7 +54,7 @@
     if (yb > 3) for (let i = 0; i < f.yap; i++) { const [px, py] = yer(0.10 + i * 0.17), y = i % 2 ? 1 : -1; g.save(); g.translate(px, py); g.scale(y, 1); saz(g, 0, 0, yb * (1 - i * 0.14), 0.42 + 0.12 * zar(f.no + i) + sal, css(i % 2 ? s2 : s1), css(kar(s1, KREM, 0.35), 0.7)); g.restore(); }
     if (b < 0.25) return;
     const rr = r * yum(b, 0.25, 1), aci = Math.atan2(ux - kx, ky - uy) * 0.7 + sal;
-    if (f.kal > 0.3) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.14 + 0.36 * f.kal * f.ac) * (0.75 + 0.25 * Math.sin(t * 1.3 + f.faz)); const q = rr * 5.4; g.drawImage(parilti(f.c), ux - q / 2, uy - rr * 0.5 - q / 2, q, q); g.restore(); }
+    if (f.kal > 0.3) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.14 + 0.24 * f.ac + 0.35 * ses) * (0.75 + 0.25 * Math.sin(t * 1.3 + f.faz)); const q = rr * 5.4; g.drawImage(parilti(f.c), ux - q / 2, uy - rr * 0.5 - q / 2, q, q); g.restore(); }
     g.save(); g.translate(ux, uy); g.rotate(aci);
     if (onbellek && f.im) { const k = rr / f.imR; g.scale(k, k); g.drawImage(f.im, -f.imR * 1.55, -f.imR * 1.75, f.imR * 3.1, f.imR * 3.1); }
     else { g.scale(rr, rr); if (f.ac < 0.12) bas(g, 'gonca', f.c, 0); else bas(g, f.tur, f.c, f.ac); }
@@ -70,7 +70,7 @@
       this.x = 0; this.kam = 0; this.hiz = 0;
       this.iz = []; this.tum = []; this.cic = []; this.toz = []; this.no = 0;
       this.lo = null; this.hi = null; this.loS = 0; this.hiS = 1;
-      this.akis = 0; this.isik = 0; this.buyu = 0; this.koro = 0; this.ses = 0; this.dalga = 0; this.enIsik = 0; this.enBuyu = 0;
+      this.isik = 0.1; this.buyu = 0; this.aydin = 0; this.ses = 0; this.dalga = 0; this.enIsik = 0.3; this.enBuyu = 0; this.pT = 0; this.pN = 0;
       this.o = null; this.p = 0.4; this.sayac = 0; this.ucG = 0; this.ust = 1200; this.alt = -1200; this.sakin = 0;
       this.bocek = Array.from({ length: 34 }, (_, i) => ({ x: zar(i) * 1.2 - 0.1, y: 0.5 + zar(i * 3) * 0.42, f: zar(i * 7) * 9 }));
     }
@@ -104,8 +104,8 @@
 
     /* analizden gelen her kare (saniyede 100) */
     kare(o, A) {
-      this.o = o; this.akis = o.akis; this.koroH = o.koro; this.ust = A.ust; this.alt = A.alt;
-      this.hiz += ((o.sesli ? 1 : 0.16) - this.hiz) * (o.sesli ? 0.05 : 0.02);
+      this.o = o; this.ust = A.ust; this.alt = A.alt;
+      this.hiz += ((o.sesli ? 1 : 0.22) - this.hiz) * (o.sesli ? 0.08 : 0.02);
       this.x += this.W * 0.058 * 0.01 * this.hiz;
       if (o.sesli) {
         const s = o.sent;
@@ -113,21 +113,22 @@
         if (o.tutus && o.tutus.sure > 0.35) { const c = o.tutus.sent; this.lo = Math.min(this.lo, c - 120); this.hi = Math.max(this.hi, c + 120); }
         if (++this.sayac % 2 === 0) {
           const son = this.iz[this.iz.length - 1];
-          this.iz.push({ x: this.x, s, g: o.guc, v: o.vib, k: o.kalite, ko: o.koro, u: this.ust, a: this.alt, ilk: !son || this.kopuk || Math.abs(son.s - s) > 300 });
+          this.iz.push({ x: this.x, s, g: o.guc, v: o.vib, u: this.ust, a: this.alt, ilk: !son || this.kopuk || Math.abs(son.s - s) > 350 });
           this.kopuk = false;
           if (this.sayac % 6 === 0) this.tum.push({ x: this.x, s, g: o.guc });
         }
-        if (o.vib > 0.45 && Math.random() < 0.22 * o.vib) this.tozEk(this.x, this.y(s), renk(this.pay(s)), 1);
-      } else if (o.t && !o.sesli) this.kopuk = this.kopuk || A.bosluk > 5;
+        this.pT += this.pay(s); this.pN++; this.enIsik = this.pT / this.pN; this.enBuyu = Math.max(this.enBuyu, o.guc * 0.85);
+        if (Math.random() < 0.05 * o.guc + 0.20 * o.vib) this.tozEk(this.x, this.y(s), renk(this.pay(s)), 1);
+      } else this.kopuk = true;
       for (const e of o.olay) {
         if (e.tur === 'tut') {
-          const n = e.n; this.cic.push({ no: ++this.no, n, x: this.x, sent: n.sent, sure: n.sure, kal: n.kal, vib: 0, guc: n.guc, tur: 'gonca', canli: true, b: 0, ac: 0, r: 0, c: renk(this.pay(n.sent)), faz: zar(this.no) * 6, eg: (zar(this.no * 3) - 0.5) * 0.5, yap: 2 + (zar(this.no * 5) * 3 | 0), der: zar(this.no * 7) });
+          const n = e.n; this.cic.push({ no: ++this.no, n, x: this.x, sent: n.sent, sure: n.sure, kal: 0.7, vib: 0, guc: n.guc, tur: 'gonca', canli: true, b: 0, ac: 0, r: 0, c: renk(this.pay(n.sent)), faz: zar(this.no) * 6, eg: (zar(this.no * 3) - 0.5) * 0.5, yap: 2 + (zar(this.no * 5) * 3 | 0), der: zar(this.no * 7) });
         } else if (e.tur === 'birak') {
           const f = this.cic.find(f => f.n === e.n); if (!f) continue;
           f.canli = false; f.sure = e.n.sure;
-          if (f.sure < 0.3) { this.cic.splice(this.cic.indexOf(f), 1); continue; }
-          if (f.tur === 'gonca' && f.kal > 0.45) f.tur = 'papatya';
-        } else if (e.tur === 'kademe' && e.yon > 0) this.dalga = 1;
+          if (f.sure < 0.24) { this.cic.splice(this.cic.indexOf(f), 1); continue; }
+          if (f.tur === 'gonca') f.tur = 'papatya';
+        }
       }
     }
     tozEk(x, y, c, n, hiz = 1) { for (let i = 0; i < n; i++) { const a = Math.random() * T2, v = (8 + Math.random() * 30) * hiz; this.toz.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, o: 1, s: 0.35 + Math.random() * 0.45, c, r: 5 + Math.random() * 11 }); } if (this.toz.length > 260) this.toz.splice(0, this.toz.length - 260); }
@@ -137,20 +138,23 @@
       this.t += dt;
       this.kam = yak(this.kam, this.x, 9);
       if (this.lo !== null) { this.loS = yak(this.loS, this.lo, 2.2); this.hiS = yak(this.hiS, this.hi, 2.2); }
-      this.isik = yak(this.isik, yum(this.akis, 0.08, 0.60), 0.9); this.buyu = yak(this.buyu, yum(this.akis, 0.60, 0.80), 0.7);
-      this.koro = yak(this.koro, this.koroH || 0, 1.5);
-      this.enIsik = Math.max(this.enIsik, this.isik); this.enBuyu = Math.max(this.enBuyu, this.buyu);
-      const g = o && o.sesli ? o.guc : 0; this.ses = yak(this.ses, g, 6); this.ucG = yak(this.ucG, o && o.sesli ? 1 : 0, 7);
+      // ekran doğrudan sese bağlı: güç → ışık ve kuzey ışıkları, yükseklik → gökyüzünün rengi
+      const g = o ? (o.sesli ? 0.12 + 0.88 * o.guc : o.guc * 0.4) : 0; this.ses = yak(this.ses, g, g > this.ses ? 14 : 5);
+      this.buyu = yak(this.buyu, g, g > this.buyu ? 4.5 : 0.9); this.aydin = yak(this.aydin, g > 0.05 ? 0.35 + 0.65 * g : 0.06, g > this.aydin ? 2.6 : 0.45);
+      if (o && o.sesli) this.isik = yak(this.isik, this.pay(o.sent), 2.6); this.ucG = yak(this.ucG, o && o.sesli ? 1 : 0, 7);
       this.sakin = yak(this.sakin, g > 0 ? 0 : 1, 0.8);
-      if (o && o.sesli) this.p = yak(this.p, this.pay(o.sent), 5);
+      if (o && o.sesli) this.p = yak(this.p, this.pay(o.sent), 9);
       this.dalga = Math.max(0, this.dalga - dt / 2.6);
       for (let i = this.cic.length - 1; i >= 0; i--) {
         const f = this.cic[i], n = f.n;
-        if (f.canli) { f.sent = n.sent; f.sure = n.sure; f.kal = Math.max(f.kal * 0.6, n.kal); f.vib = Math.max(f.vib, n.vib); f.guc = n.guc; f.c = renk(this.pay(f.sent)); }
-        if (f.tur === 'gonca' && f.canli && f.sure > 0.75 && f.kal > 0.45) { f.tur = this.akis > 0.70 && f.sure > 0.8 ? 'hatayi' : f.sure > 0.95 || f.vib > 0.5 ? (f.vib > 0.5 ? 'karanfil' : this.akis > 0.70 ? 'gonca' : 'lale') : 'gonca'; }
-        const hb = 1, ha = f.tur === 'gonca' ? 0 : sik((f.sure - 0.15) / 1.1, 0.3, 1) * yum(f.kal, 0.34, 0.68);
-        const hr = this.U * (0.024 + 0.040 * Math.pow(sik(f.sure / 4.5), 0.65)) * (0.55 + 0.6 * f.kal) * (0.85 + 0.3 * f.guc) * (f.tur === 'papatya' ? 0.8 : 1);
-        const once = f.ac; f.b = Math.min(1, yak(f.b, hb * 1.02, 2.6)); f.ac = yak(f.ac, ha, 2.4); f.r = yak(f.r, hr, 3);
+        if (f.canli) { f.sent = n.sent; f.sure = n.sure; f.vib = Math.max(f.vib, n.vib); f.guc = n.guc; f.c = renk(this.pay(f.sent)); }
+        // tür yalnız sesin kendisinden: kısa papatya, uzun lale, titreşimli karanfil, çok uzun hatayi
+        if (f.canli && f.sure > 0.55 && f.tur === 'gonca') f.tur = 'lale';
+        if (f.canli && f.vib > 0.5 && f.tur === 'lale') { f.tur = 'karanfil'; f.ac *= 0.4; }
+        if (f.canli && f.sure > 2.4 && f.tur !== 'hatayi') { f.tur = 'hatayi'; f.ac = 0.25; }
+        const hb = 1, ha = f.tur === 'gonca' ? 0 : sik((f.sure - 0.1) / 1.0, 0.35, 1);
+        const hr = this.U * (0.026 + 0.050 * Math.pow(sik(f.sure / 5), 0.65)) * (0.75 + 0.5 * f.guc) * (f.tur === 'papatya' ? 0.85 : 1);
+        const once = f.ac; f.b = Math.min(1, yak(f.b, hb * 1.02, 4.2)); f.ac = yak(f.ac, ha, 3.2); f.r = yak(f.r, hr, 3);
         if (once < 0.3 && f.ac >= 0.3) this.tozEk(f.x, this.y(f.sent), f.c, 9, 1.6);
         if (!f.canli && !f.im && Math.abs(f.ac - ha) < 0.02 && f.b > 0.99 && Math.abs(f.r - hr) < 0.5) this.onbellek(f);
         if (f.im && f.x < this.kam - this.uc - 160) f.im = null;
@@ -165,7 +169,7 @@
       f.im = c; f.imR = R;
     }
     doseme(k, par) {
-      const { g, TW, H } = this, K = this.karma[k], ac = sik(this.isik * (1 - 0.42 * this.buyu));
+      const { g, TW, H } = this, K = this.karma[k], ac = sik(this.aydin);
       if (Math.abs(K.ac - ac) > 0.012 || K.ac < 0) { // gece ve ışıklı hal tek döşemede karışır
         const q = K.c.getContext('2d'); K.ac = ac; q.globalAlpha = 1; q.clearRect(0, 0, K.c.width, K.c.height); q.drawImage(this.dose.koyu[k].c, 0, 0); q.globalAlpha = ac; q.drawImage(this.dose.acik[k].c, 0, 0);
       }
@@ -181,9 +185,9 @@
         if (iz[j] && iz[j].ilk || j >= iz.length) j--;
         if (j <= i) { i++; continue; }
         const p = iz[(i + j) >> 1], sx = q => ek === 0 ? q.s : q.s + (ek > 0 ? q.u : q.a), yas = sik((p.x + dx + 30) / this.uc);
-        const a = al * (0.10 + 0.9 * yas * yas) * (ek ? p.ko : 0.45 + 0.55 * p.k);
+        const a = al * (0.10 + 0.9 * yas * yas) * (ek ? 0.8 : 1);
         if (a > 0.01) {
-          g.strokeStyle = css(kar(renk(this.pay(sx(p))), KREM, ek ? 0.35 : 0.22), sik(a)); g.lineWidth = parla ? kal * (0.8 + 1.1 * this.ses) : kal * (0.7 + 2.6 * p.g * p.g);
+          g.strokeStyle = css(kar(renk(this.pay(sx(p))), KREM, ek ? 0.35 : 0.22), sik(a)); g.lineWidth = parla ? kal * (0.8 + 1.1 * this.ses) : kal * (0.55 + 2.2 * p.g);
           g.beginPath(); g.moveTo(iz[i].x + dx, this.y(sx(iz[i])));
           for (let m = i + 1; m <= j; m++) g.lineTo(iz[m].x + dx, this.y(sx(iz[m])));
           g.stroke();
@@ -201,14 +205,14 @@
       g.lineCap = 'round'; g.lineJoin = 'round';
       const k = this.U / 800;
       g.globalCompositeOperation = 'lighter';
-      if (this.koro > 0.02) for (const e of [1, -1]) { this.kurdele(e, 0.14, 9 * k, 1); this.kurdele(e, 0.75, 1.5 * k); }
+      for (const e of [1, -1]) { this.kurdele(e, 0.14, 9 * k, 1); this.kurdele(e, 0.75, 1.5 * k); }
       this.kurdele(0, 0.09, 26 * k, 1); this.kurdele(0, 0.16, 13 * k, 1); g.globalCompositeOperation = 'source-over'; this.kurdele(0, 1, 2.3 * k);
       this.doseme(2, 1);
-      for (const f of this.cic) { const x = f.x + dx; if (x < -120 || x > W + 120) continue; cicekCiz(g, f, x, this.yerY(f.x) + 6 + f.der * H * 0.045, this.y(f.sent), f.r, t, this.isik, true); }
+      for (const f of this.cic) { const x = f.x + dx; if (x < -120 || x > W + 120) continue; cicekCiz(g, f, x, this.yerY(f.x) + 6 + f.der * H * 0.045, this.y(f.sent), f.r * (1 + 0.13 * this.ses), t, this.aydin, true, this.ses); }
       this.doseme(3, 1.25);
       g.globalCompositeOperation = 'lighter';
       // ateş böcekleri: ışık arttıkça ve sen susunca belirir
-      const ba = sik(0.25 * this.sakin + 0.75 * yum(this.isik, 0.3, 0.9)) * (0.6 + 0.4 * this.sakin), im = parilti([246, 206, 120]);
+      const ba = sik(0.25 * this.sakin + 0.75 * yum(this.aydin, 0.3, 0.9)) * (0.6 + 0.4 * this.sakin), im = parilti([246, 206, 120]);
       if (ba > 0.03) for (const b of this.bocek) { const u = ((b.x * W * 1.2 - this.kam * 0.6 + Math.sin(t * 0.5 + b.f) * 40) % (W * 1.2) + W * 1.2) % (W * 1.2) - W * 0.1, v = b.y * H + Math.sin(t * 0.7 + b.f * 3) * 22, p = Math.pow(0.5 + 0.5 * Math.sin(t * 1.4 + b.f * 5), 3); g.globalAlpha = ba * p; g.drawImage(im, u - 9, v - 9, 18, 18); }
       for (const p of this.toz) { g.globalAlpha = p.o * p.o; g.drawImage(parilti(p.c), p.x + dx - p.r, p.y - p.r, p.r * 2, p.r * 2); }
       const son = this.iz[this.iz.length - 1];
@@ -219,10 +223,10 @@
     /* Şarkının bahçesi: tek kare resim. Şarkının başı arkada, sonu önde. */
     resim(w, h, ad, tarih) {
       const T = tuvalYap(w, h), g = T.getContext('2d'), gk = this.gok, ew = gk.tuval.width, eh = gk.tuval.height;
-      const isik = Math.max(0.12, this.enIsik), buyu = this.enBuyu;
+      const isik = sik(0.15 + this.enIsik * 0.8), buyu = this.enBuyu;
       gk.boyut(w, h); if (gk.ciz({ t: 41, isik, buyu, ses: 0.7, dalga: 0, renk: renk(0.5) })) g.drawImage(gk.tuval, 0, 0); else { g.fillStyle = '#16223c'; g.fillRect(0, 0, w, h); }
       gk.boyut(ew, eh);
-      const ac = isik * (1 - 0.42 * buyu), P = k => [0, 1].map(i => { const v = s => [1, 3, 5].map(j => parseInt(s.substr(j, 2), 16)); return css(kar(v(PALET.koyu[k][i]), v(PALET.acik[k][i]), ac)); });
+      const ac = 0.72, P = k => [0, 1].map(i => { const v = s => [1, 3, 5].map(j => parseInt(s.substr(j, 2), 16)); return css(kar(v(PALET.koyu[k][i]), v(PALET.acik[k][i]), ac)); });
       tepe(g, w, h, h * 0.62, h * 0.05, 1.3, ...P('uzak'));
       for (let i = 0; i < 24; i++) { const x = w * zar(i * 5 + 2); selvi(g, x, h * 0.70 + sirt(x, w, h * 0.028, 4.1) + 3, h * (0.05 + 0.07 * zar(i * 9 + 4)), ...P('sel')); }
       tepe(g, w, h, h * 0.70, h * 0.028, 4.1, ...P('orta'));
@@ -236,12 +240,12 @@
         const yer = f => { const i = D.indexOf(f), z = x1 > x0 ? (f.x - x0) / (x1 - x0) : 0.5, e = D.length > 1 ? i / (D.length - 1) : 0.5; return w * (0.08 + 0.84 * (0.35 * z + 0.65 * e)); };
         D.map((f, i) => ({ f, x: yer(f), der: f.der, i })).sort((a, b) => a.der - b.der).forEach(({ f, x, der }) => {
           const r = Math.min(f.r * ol, ara * 0.95 + h * 0.012), yy = yT + sirt(x, w, h * 0.012, toh) + 6 + der * h * 0.035;
-          cicekCiz(g, { ...f, b: 1, im: null }, x, yy, yT - boy * (0.26 + 0.74 * this.pay(f.sent)), r, 3 + f.faz, Math.max(0.3, isik), false);
+          cicekCiz(g, { ...f, b: 1, im: null }, x, yy, yT - boy * (0.26 + 0.74 * this.pay(f.sent)), r, 3 + f.faz, 0.85, false);
         });
         if (k < n - 1) { const s = g.createLinearGradient(0, yT - boy * 0.4, 0, yT + h * 0.06); s.addColorStop(0, 'rgba(20,34,60,0)'); s.addColorStop(1, css(kar([14, 32, 50], [96, 70, 100], ac * (1 - buyu)), 0.42)); g.fillStyle = s; g.fillRect(0, yT - boy * 0.4, w, h); }
       }
       const pr = P('on')[1]; cimen(g, w, h * 0.955, h * 0.008, 5.5, h * 0.045, pr, P('ot')[1], 6); tepe(g, w, h, h * 0.955, h * 0.008, 5.5, pr, '#040b11');
-      g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 30 * isik; i++) { const r = h * (0.006 + 0.008 * zar(i * 3)); g.globalAlpha = 0.4 + 0.6 * zar(i * 13); g.drawImage(parilti([246, 206, 120]), w * zar(i * 17 + 1), h * (0.45 + 0.45 * zar(i * 19 + 2)), r * 2, r * 2); }
+      g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 24; i++) { const r = h * (0.006 + 0.008 * zar(i * 3)); g.globalAlpha = 0.4 + 0.6 * zar(i * 13); g.drawImage(parilti([246, 206, 120]), w * zar(i * 17 + 1), h * (0.45 + 0.45 * zar(i * 19 + 2)), r * 2, r * 2); }
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(4,10,18,.8)'; g.shadowBlur = h * 0.012; g.fillStyle = '#fff6e2';
       const m = w * 0.045; g.font = `500 ${h * 0.036}px Alegreya, Georgia, serif`; g.textAlign = 'left'; g.fillText(ad || 'Ses Bahçesi', m, h * 0.965, w * 0.62);

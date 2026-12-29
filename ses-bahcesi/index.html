@@ -2,19 +2,19 @@
 <html lang="tr"><head><meta charset="utf-8">
 <title>Ses Bahçesi</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Şarkını söyle, sesinden bir bahçe büyüsün. Güzel söyledikçe gökyüzü açılır, sonunda bir koro sana katılır.">
+<meta name="description" content="Sen söyledikçe gökyüzü, ışık ve çiçekler sesinle birlikte değişir. Kendi sesinden bir koro sana eşlik eder.">
 <meta name="theme-color" content="#0b1626">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ses Bahçesi">
 <link rel="apple-touch-icon" href="ikon.png"><link rel="icon" href="ikon.png">
-<link rel="stylesheet" href="stil.css?v=1">
+<link rel="stylesheet" href="stil.css?v=3">
 </head><body data-durum="giris">
 <canvas id="gok" aria-hidden="true"></canvas><canvas id="bahce" aria-hidden="true"></canvas>
 
 <main id="giris">
   <h1>Ses Bahçesi</h1>
-  <p>Şarkını söyle, sesinden bir bahçe büyüsün. Güzel söyledikçe gökyüzü açılır, sonunda bir koro sana katılır.</p>
+  <p>Sen söyledikçe gökyüzü, ışık ve çiçekler sesinle birlikte değişir. Kendi sesinden bir koro sana eşlik eder.</p>
   <div class="sec">
     <button id="kulaklikli" class="ana"><b>Kulaklıkla söyle</b><span>Koroyu söylerken duyarsın</span></button>
     <button id="kulakliksiz"><b>Kulaklıksız söyle</b><span>Koroyu bitirince dinlersin</span></button>
@@ -34,14 +34,16 @@
   <div class="yan">
     <h2 id="sonBas"></h2>
     <p id="sonSoz"></p>
-    <label class="ad">Şarkının adı <input id="ad" type="text" maxlength="48" autocomplete="off" enterkeyhint="done" placeholder="Resmin altına yazılır"></label>
+    <label class="ad">Şarkının adı <input id="ad" type="text" maxlength="48" autocomplete="off" enterkeyhint="done" placeholder="Resme ve ses dosyasına yazılır"></label>
+    <label class="koro2">Koro sesi <input id="koroSes2" type="range" min="0" max="1.4" step="0.05" value="0.8"></label>
     <div class="dug">
       <button id="dinle" class="ana"></button>
+      <button id="sesKaydet">Sesi kaydet</button>
       <button id="kaydet">Resmi kaydet</button>
       <button id="yeni">Yeniden söyle</button>
     </div>
     <button id="basa" class="duz">Başa dön</button>
   </div>
 </section>
-<script src="analiz.js?v=1"></script><script src="cicek.js?v=1"></script><script src="gok.js?v=1"></script><script src="sahne.js?v=1"></script><script src="ses.js?v=1"></script><script src="uygulama.js?v=1"></script>
+<script src="analiz.js?v=3"></script><script src="cicek.js?v=3"></script><script src="gok.js?v=3"></script><script src="sahne.js?v=3"></script><script src="ses.js?v=3"></script><script src="uygulama.js?v=3"></script>
 </body></html>
