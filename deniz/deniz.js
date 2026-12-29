@@ -159,8 +159,8 @@ void main(){
  vec3 T=refract(-V,nn,.752);const vec3 SOG=vec3(3.0,5.2,6.4);
  float ince2=smoothstep(-.02,.28,P.y)*tepe;
  // derinlik karartmayla değil renkle verilir: dipte mavi-yeşil, sırtta açık turkuaz
- vec3 ic=mix(vec3(.0095,.0600,.0690),vec3(.0240,.1180,.1060),tepe)*(.55+.45*ao);
- ic+=vec3(.016,.078,.073)*pow(max(dot(nn,L),0.),1.6)*(.42+.9*tepe)*golge;
+ vec3 ic=mix(vec3(.0062,.0330,.0385),vec3(.0165,.0780,.0710),tepe)*(.55+.45*ao);
+ ic+=vec3(.013,.062,.058)*pow(max(dot(nn,L),0.),1.6)*(.42+.9*tepe)*golge;
  ic+=vec3(.008,.105,.080)*pow(max(dot(T,L)*.5+.5,0.),2.)*ince2*(.3+.7*golge);
  float b=dot(T,sv),d2=max(sd*sd-b*b,0.),uz=1.4,dk=b*b-(sd*sd-R*R);bool vur=dk>0.&&b>0.&&sd>R;
  if(vur)uz=max(b-sqrt(dk),0.);
