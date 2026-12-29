@@ -110,7 +110,7 @@ $('sifirla').onclick = e => { const b = e.target; if (b.className) return sifirl
 
 // ---- açılış ----
 (async () => {
-  const [d, m] = await Promise.all([yukle('img/derinlik.jpg?v=6'), yukle('img/hareket.jpg?v=6')]); dokuYap(d, 2); dokuYap(m, 4); const dv = gezilen() > 0 && S[DURUM.son], ilk = dv || S.nehir; await sahneGoster(ilk); havaKur('zerre');
+  const [d, m] = await Promise.all([yukle('img/derinlik.jpg?v=7'), yukle('img/hareket.jpg?v=7')]); dokuYap(d, 2); dokuYap(m, 4); const dv = gezilen() > 0 && S[DURUM.son], ilk = dv || S.nehir; await sahneGoster(ilk); havaKur('zerre');
   const b = $('basla'), c = $('bastan'); filmHazir('tas'); b.disabled = false; b.textContent = dv ? 'Devam et' : 'Başla'; c.hidden = !dv;
   const ac = () => { Ses.kur(); egimAc(); $('kapak').classList.add('git'); $('dugme').hidden = false; };
   c.onclick = () => { if (!c.dataset.emin) { c.dataset.emin = 1; c.textContent = 'Emin misin? Her şey silinir'; return; } ac(); sifirla(); };
