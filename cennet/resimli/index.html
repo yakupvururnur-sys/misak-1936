@@ -8,7 +8,7 @@
 (function () { var bitti = 0; function hata(m) { var b = document.getElementById('basla'); if (bitti || b && !b.disabled) return; bitti = 1; var u = new URL(location.href); if (!u.searchParams.has('taze')) { u.searchParams.set('taze', Date.now()); location.replace(u); return; } if (b) { b.disabled = false; b.textContent = 'Tekrar dene'; b.onclick = function () { u.searchParams.set('taze', Date.now()); location.replace(u); }; b.nextElementSibling.nextElementSibling.textContent = 'Açılamadı: ' + m; } }
 addEventListener('error', function (e) { if (e.message) hata(e.message); }); addEventListener('unhandledrejection', function (e) { hata(e.reason && e.reason.message || 'dosya yüklenemedi'); }); window.acilisHatasi = hata; })();
 </script>
-<link rel="stylesheet" href="stil.css?v=7"></head><body>
+<link rel="stylesheet" href="stil.css?v=8"></head><body>
 <canvas id="gl"></canvas><canvas id="ust"></canvas>
 <div id="yer"></div>
 <div id="an" hidden><p id="anyazi"></p><div id="antus"></div><button id="gecb" type="button">Şimdi değil</button></div>
@@ -17,5 +17,5 @@ addEventListener('error', function (e) { if (e.message) hata(e.message); }); add
 <div id="alt" hidden><img id="kerem" alt="Kerem"><div id="panel"><div id="balon"><b>Kerem</b><p id="soz"></p><i id="ileri" hidden></i></div><div id="yollar"></div></div></div>
 <div id="defter" hidden><header><h2>Defter</h2><span id="sayi"></span><button id="sifirla">Baştan başla</button><button id="kapat">Kapat</button></header><div id="izgara"></div></div>
 <div id="kapak"><h1>Daha Fazlası Var</h1><p>Ne istersen olsaydı, ne isterdin?</p><button id="basla" disabled>Yükleniyor…</button><button id="bastan" hidden>Baştan başla</button><small>Bu gerçek cennet değildir; onu hayal bile edemeyiz. Sadece tefekkür için bir temsildir.</small></div>
-<script src="hikaye.js?v=7"></script><script src="ses.js?v=7"></script><script src="motor.js?v=7"></script><script src="oyunlar.js?v=7"></script><script src="anlar.js?v=7"></script><script src="yeniler.js?v=7"></script><script src="akis.js?v=7"></script>
+<script src="hikaye.js?v=8"></script><script src="ses.js?v=8"></script><script src="motor.js?v=8"></script><script src="oyunlar.js?v=8"></script><script src="anlar.js?v=8"></script><script src="yeniler.js?v=8"></script><script src="akis.js?v=8"></script>
 </body></html>
