@@ -13,3 +13,7 @@ Tarayıcıda oynanan, dilekten dileğe dallanan bir tefekkür oyunu. Hikâye `hi
 ## Deniz Parçası (`deniz/`)
 
 Etrafında dönülebilen, üstünde güneş yüzen gerçek zamanlı 3B deniz. Dış kütüphane yoktur, bütün sahne `deniz.js` içindeki WebGL2 gölgelendiricileriyle çizilir. Su yüzeyi rüzgâr spektrumundan FFT ile hesaplanır (Tessendorf modeli). Ses `ses.js` içinde canlı üretilir: dalganın yüksekliği, güneşin salınımı ve bakış açısı sesi yönetir. `?t=12&a=0.8&e=0.6&z=1` belirli bir anı ve açıyı sabit kare olarak gösterir.
+
+## Gökgözü (`gokgozu/`)
+
+SİHA kamerasından bakılan, iPad için Türkçe görev oyunu: 25 görev, 5 bölge, sonsuz koruma ve günlük görev. Oyun mantığı `js/sim.js` ve `js/gorev.js`, görüntü `js/goruntu.js` (Three.js, MIT), arayüz `js/arayuz.js`, sayılar `veri/` içindedir. Ses ve modeller kodla üretilir. Botla deneme: `node gokgozu/test/oyna.js`. Veri toplamaz.

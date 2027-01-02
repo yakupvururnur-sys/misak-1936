@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Gökgözü</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Gökyüzündeki bir SİHA'nın kamerasından bak: bul, tanı, kilitle, vur. Türkçe, iPad için, ücretsiz.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gökgözü">
+<meta name="theme-color" content="#0B1118">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/simge-180.png"><link rel="icon" href="img/simge-192.png">
+<link rel="stylesheet" href="css/oyun.css">
+</head><body>
+<canvas id="c" aria-hidden="true"></canvas><canvas id="hud" aria-hidden="true"></canvas>
+<div id="pad" aria-label="Kamera alanı"></div>
+<div id="oyun" hidden></div>
+<div id="ekran"></div>
+<div id="kat" hidden></div>
+<div id="bildirim" aria-live="polite"></div>
+<div id="yan" hidden><div class="yanki"><svg viewBox="0 0 64 64" width="84" height="84" fill="none" stroke="currentColor" stroke-width="3"><rect x="18" y="6" width="28" height="44" rx="4"/><path d="M8 40a26 26 0 0 0 20 18m-7-5 7 5-6 5" stroke="#F2A93B"/></svg><b>iPad'i yan çevir</b><span>Oyun yatay ekranda oynanır.</span></div></div>
+<div id="acilis"><b>GÖKGÖZÜ</b><i><u></u></i><span id="acMesaj">Hazırlanıyor</span></div>
+<script>window.onerror=function(m,f,l){try{var h=(f||'').split('/').pop()+':'+l+' '+m;localStorage.setItem('gokgozu.hata',h)}catch(e){}var a=document.getElementById('acMesaj');if(a&&document.getElementById('acilis'))a.textContent='Açılamadı: '+m+' ('+(f||'').split('/').pop()+':'+l+')'};</script>
+<script type="module" src="js/ana.js"></script>
+</body></html>

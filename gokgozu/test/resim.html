@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script type=module>
+import{Goruntu}from'../js/goruntu.js';import{Sim}from'../js/sim.js';import{gorevKur}from'../js/gorev.js';import{GOREV}from'../veri/gorevler.js';
+window.onerror=(m,f,l)=>{window.hata=m+' '+f+':'+l};
+const g=window.g=new Goruntu(document.getElementById('c'));g.kaliteAyar(1);g.boyut(innerWidth,innerHeight);
+window.kur=(kod,siha='yildirim',t=77)=>{const G=GOREV.find(q=>q.kod===kod);window.s=new Sim({bolge:+kod[0],gorev:kod,zorluk:'normal',tohum:t,siha,silahlar:['kiymik'],gucler:[],yuk:{},aspect:innerWidth/innerHeight},gorevKur(kod));g.temizle();g.dunyaYukle(+kod[0])};
+window.ileri=(n,ciz=8)=>{for(let i=0;i<n;i++){s.adim();for(const o of s.olay)g.olay(s,o);s.olay.length=0;if(i>n-ciz)g.ciz(s,1/60,{})}};
+window.hazir=1;
+</script>
